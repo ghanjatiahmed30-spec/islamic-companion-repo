@@ -1,0 +1,40 @@
+#!/bin/sh
+# Render-compatible entrypoint for n8n.
+# - Listens on the port Render provides ($PORT), fallback 5678 locally.
+# - Uses Neon (Postgres) as n8n's database when NEON_DATABASE_URL is set.
+# - Never prints secrets.
+set -e
+
+export N8N_PORT="${PORT:-5678}"
+export N8N_HOST="${N8N_HOST:-localhost}"
+export N8N_PROTOCOL="${N8N_PROTOCOL:-https}"
+export WEBHOOK_URL="${WEBHOOK_URL:-https://${N8N_HOST}/}"
+export N8N_PROXY_HOPS="${N8N_PROXY_HOPS:-1}"
+
+if [ -n "$NEON_DATABASE_URL" ]; then
+  # Parse the URL into n8n DB_* variables without echoing the URL.
+  eval "$(node -e '
+    const u = new URL(process.env.NEON_DATABASE_URL.trim());
+    const vals = {
+      DB_TYPE: "postgresdb",
+      DB_POSTGRESDB_HOST: u.hostname,
+      DB_POSTGRESDB_PORT: u.port || "5432",
+      DB_POSTGRESDB_DATABASE: u.pathname.replace(/^\//, ""),
+      DB_POSTGRESDB_USER: decodeURIComponent(u.username),
+      DB_POSTGRESDB_PASSWORD: decodeURIComponent(u.password),
+      DB_POSTGRESDB_SSL_ENABLED: "true",
+      DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED: "false"
+    };
+    for (const [k, v] of Object.entries(vals)) {
+      console.log("export " + k + "=\x27" + String(v).replace(/\x27/g, "\x27\\\x27\x27") + "\x27");
+    }
+  ')"
+fi
+
+# Debug hook used by automated tests: prints only non-secret values.
+if [ "${CHECK_ONLY:-false}" = "true" ]; then
+  echo "N8N_PORT=$N8N_PORT DB_HOST=$DB_POSTGRESDB_HOST DB_PORT=$DB_POSTGRESDB_PORT DB_NAME=$DB_POSTGRESDB_DATABASE DB_SSL=$DB_POSTGRESDB_SSL_ENABLED"
+  exit 0
+fi
+
+exec n8n start

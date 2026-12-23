@@ -1,9 +1,14 @@
-# Northflank-ready image: runs n8n only.
-# All configuration comes from environment variables set in Northflank
+# Render-ready image: runs n8n only.
+# Configuration comes from environment variables set in Render
 # (never baked into the image):
-#   N8N_ENCRYPTION_KEY, WEBHOOK_URL, TELEGRAM_BOT_TOKEN, SMTP_PASSWORD,
-#   ADMIN_EMAIL, NEON_DATABASE_URL, N8N_HOST, N8N_PROTOCOL
+#   N8N_ENCRYPTION_KEY, WEBHOOK_URL, NEON_DATABASE_URL,
+#   TELEGRAM_BOT_TOKEN, SMTP_HOST/SMTP_PORT/SMTP_PASSWORD, ADMIN_EMAIL,
+#   N8N_HOST, N8N_PROTOCOL
 FROM docker.n8n.io/n8nio/n8n:latest
+
+USER root
+COPY --chown=node:node entrypoint.sh /usr/local/bin/companion-entrypoint.sh
+RUN chmod +x /usr/local/bin/companion-entrypoint.sh
 
 ENV N8N_PORT=5678 \
     N8N_PROXY_HOPS=1 \
@@ -11,6 +16,8 @@ ENV N8N_PORT=5678 \
     TZ=Africa/Tunis \
     N8N_DIAGNOSTICS_ENABLED=false
 
+USER node
 EXPOSE 5678
 
-# Default entrypoint/cmd of the official image starts n8n on $N8N_PORT (5678).
+# Our wrapper maps Render's $PORT to N8N_PORT, configures Neon and starts n8n.
+ENTRYPOINT ["tini", "--", "/usr/local/bin/companion-entrypoint.sh"]

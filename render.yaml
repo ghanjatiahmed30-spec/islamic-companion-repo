@@ -1,0 +1,41 @@
+# Render Blueprint (optional). The Dockerfile alone is enough.
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: islamic-companion
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    plan: free
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      # --- secrets: set values in Render dashboard (never commit them) ---
+      - key: N8N_ENCRYPTION_KEY
+        sync: false
+      - key: NEON_DATABASE_URL
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      # --- plain configuration ---
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "465"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: N8N_HOST
+        sync: false   # e.g. islamic-companion.onrender.com
+      - key: N8N_PROTOCOL
+        value: https
+      - key: N8N_PROXY_HOPS
+        value: "1"
+      - key: WEBHOOK_URL
+        sync: false   # https://<your-service>.onrender.com/
+      - key: GENERIC_TIMEZONE
+        value: Africa/Tunis
+      - key: TZ
+        value: Africa/Tunis
