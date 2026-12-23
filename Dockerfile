@@ -13,6 +13,10 @@ COPY --chown=node:node entrypoint.sh /usr/local/bin/companion-entrypoint.sh
 RUN chmod +x /usr/local/bin/companion-entrypoint.sh
 
 ENV N8N_PORT=5678 \
+    N8N_HOST=islamic-companion-repo.onrender.com \
+    N8N_PROTOCOL=https \
+    WEBHOOK_URL=https://islamic-companion-repo.onrender.com/ \
+    N8N_EDITOR_BASE_URL=https://islamic-companion-repo.onrender.com/ \
     N8N_PROXY_HOPS=1 \
     GENERIC_TIMEZONE=Africa/Tunis \
     TZ=Africa/Tunis \
