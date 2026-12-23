@@ -1,0 +1,4 @@
+id,category,type,title,arabic_text,source,reference,grading,review_status,active,sort_order
+quran_test_001,quran,quran,سورة الإخلاص,قُلْ هُوَ اللَّهُ أَحَدٌ,القرآن الكريم,سورة الإخلاص (112) الآية 1,آية قرآنية,approved,true,1
+bad_no_source,lesson,lesson,درس بدون مصدر,نص تجريبي,,,N/A,approved,true,2
+pending_review_001,dua,dua,دعاء للمراجعة,رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً,القرآن الكريم,سورة البقرة (2) الآية 201,,needs_review,false,3

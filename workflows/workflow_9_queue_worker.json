@@ -38,9 +38,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT q.id, q.user_id, q.channel, q.category, q.day_index, q.message, u.telegram_chat_id, u.email, u.email_verified\nFROM message_queue q\nJOIN users u ON u.id = q.user_id\nWHERE q.status = 'pending' AND q.scheduled_at <= now()\nORDER BY q.scheduled_at\nLIMIT $1;",
+        "query": "SELECT q.id, q.user_id, q.channel, q.category, q.day_index, q.message, q.window_end, u.timezone, u.telegram_chat_id, u.email, u.email_verified\nFROM message_queue q\nJOIN users u ON u.id = q.user_id\nWHERE q.status = 'pending' AND q.scheduled_at <= now()\nORDER BY q.scheduled_at\nLIMIT $1;",
         "options": {
-          "queryReplacement": "={{ [$('Read BATCH_SIZE').item.json.batch_size] }}"
+          "queryReplacement": "={{ [$('Compute Effective Batch').item.json.batch_size] }}"
         }
       },
       "id": "w9q",
@@ -321,7 +321,7 @@
     },
     {
       "parameters": {
-        "content": "## Queue Worker (every minute)\n- BATCH_SIZE env (default 25, max 100)\n- Reads pending rows where scheduled_at <= now()\n- Sends one by one (Telegram / verified Email)\n- 500ms wait between sends\n- attempts+1 on failure, status=failed at 3\n- Never sends more than BATCH_SIZE per run",
+        "content": "## Queue Worker (every minute)\n- BATCH_SIZE env (default 25, max 100) with adaptive halving above 500 pending\n- Reads pending rows where scheduled_at <= now()\n- Expires messages past their window_end (status='expired')\n- Sends one by one (Telegram / verified Email), 500ms wait\n- attempts+1 on failure, failed at 3\n- Never sends more than the effective batch per run",
         "height": 200,
         "width": 420,
         "color": 6
@@ -334,6 +334,108 @@
         0,
         40
       ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*)::int AS pending FROM message_queue WHERE status='pending';",
+        "options": {}
+      },
+      "id": "w9backlog",
+      "name": "Queue Backlog",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        330,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const base=Math.max(1,Number($env.BATCH_SIZE||25));\nconst pending=Number($json.pending||0);\nconst threshold=Number($env.QUEUE_BACKLOG_THRESHOLD||500);\n// Adaptive protection for 512MB / 0.1 CPU: halve the batch when the backlog is large.\nconst throttled=pending>threshold;\nconst batch=throttled?Math.max(5,Math.floor(base/2)):base;\nreturn [{json:{batch_size:batch,pending,throttled}}];"
+      },
+      "id": "w9batch",
+      "name": "Compute Effective Batch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        550,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const it=$input.first().json;\nconst now=new Date();\nconst end=it.window_end?new Date(it.window_end):null;\nconst expired=end?now>end:false;\nreturn [{json:{...it,expired,reason:expired?'window expired':''}}];"
+      },
+      "id": "w9guard",
+      "name": "Window Guard",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.expired }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "w9ifwin",
+      "name": "Within Window?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE message_queue SET status='expired', error=$2 WHERE id=$1;",
+        "options": {
+          "queryReplacement": "={{ [$('Process One By One').item.json.id, $json.reason || 'window expired'] }}"
+        }
+      },
+      "id": "w9expire",
+      "name": "Mark Expired",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1540,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
     }
   ],
   "connections": {
@@ -352,7 +454,7 @@
       "main": [
         [
           {
-            "node": "Fetch Pending Batch",
+            "node": "Queue Backlog",
             "type": "main",
             "index": 0
           }
@@ -375,7 +477,7 @@
         [],
         [
           {
-            "node": "Channel Switch",
+            "node": "Window Guard",
             "type": "main",
             "index": 0
           }
@@ -510,6 +612,68 @@
         [
           {
             "node": "Process One By One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Backlog": {
+      "main": [
+        [
+          {
+            "node": "Compute Effective Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Effective Batch": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pending Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Guard": {
+      "main": [
+        [
+          {
+            "node": "Within Window?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Within Window?": {
+      "main": [
+        [
+          {
+            "node": "Channel Switch",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Expired": {
+      "main": [
+        [
+          {
+            "node": "Back To Loop",
             "type": "main",
             "index": 0
           }
