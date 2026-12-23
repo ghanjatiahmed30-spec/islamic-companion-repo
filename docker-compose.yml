@@ -1,0 +1,64 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "5678:5678"
+    environment:
+      - TZ=Africa/Tunis
+      - GENERIC_TIMEZONE=Africa/Tunis
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/data/workflows:ro
+      - ./db:/data/db:ro
+      - ./data:/data/library:ro
+    networks:
+      - companion_net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: companion-postgres
+    restart: unless-stopped
+    environment:
+      - TZ=Africa/Tunis
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - companion_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - companion_net
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: gotenberg
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    networks:
+      - companion_net
+
+volumes:
+  n8n_data:
+    name: n8n_data
+  companion_pgdata:
+    name: companion_pgdata
+
+networks:
+  companion_net:
+    name: companion_net

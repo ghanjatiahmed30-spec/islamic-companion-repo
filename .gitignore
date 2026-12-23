@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+local-secrets.txt
+deploy-secrets.txt
+admin_chat_id.txt
+node_modules/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+backups/
+pdf-test/
+public-release.zip

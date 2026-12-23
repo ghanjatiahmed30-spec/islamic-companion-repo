@@ -1,0 +1,498 @@
+{
+  "id": "BhHjUr8Zf4aGWXog",
+  "name": "Islamic Companion - Scheduled Reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "*/15 * * * *"
+            }
+          ]
+        }
+      },
+      "id": "s4",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id,category,title,arabic_text,translation,source,reference,grading,sort_order FROM content_library WHERE review_status='approved' AND active=true ORDER BY category,sort_order;",
+        "options": {}
+      },
+      "id": "q4c",
+      "name": "Read Approved Content Library",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        200
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nSELECT u.id,u.telegram_chat_id,u.email,u.email_verified,u.preferred_language,u.timezone,u.status,u.quiet_hours_start,u.quiet_hours_end,u.start_date,u.cycle_length,\n p.category,p.enabled AS pref_enabled,p.send_time_local,p.last_sent_date,\n COALESCE(c_tg.enabled,false) AS tg_enabled, COALESCE(c_em.enabled,false) AS em_enabled\nFROM users u\nJOIN user_reminder_prefs p ON p.user_id=u.id AND p.enabled=true\nLEFT JOIN user_channels c_tg ON c_tg.user_id=u.id AND c_tg.channel='telegram'\nLEFT JOIN user_channels c_em ON c_em.user_id=u.id AND c_em.channel='email'\nWHERE u.status='active';\n",
+        "options": {}
+      },
+      "id": "q4u",
+      "name": "Read Users + Prefs + Channels",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        420
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst content=$('Read Approved Content Library').all().map(i=>i.json);\nconst users=$('Read Users + Prefs + Channels').all().map(i=>i.json);\nconst locks=$('Read Today Delivery Locks').all().map(i=>i.json);\nconst locked=new Set(locks.map(l=>`${l.user_id}|${l.channel}|${l.category}`));\nconst now=new Date();\nconst catMap={morning:['morning_adhkar','quran','lesson'],midday:['midday_hadith','lesson'],evening:['evening_adhkar','dua'],night:['night_adhkar','prophets_story','companions_story']};\nfunction localParts(tz){try{const s=new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(now);const [h,m]=s.split(':').map(Number);return {h,m,hm:`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`};}catch(e){return {h:now.getHours(),m:now.getMinutes(),hm:'00:00'};}}\nfunction inQuiet(hm,start,end){if(!start||!end)return false;return start<=end?(hm>=start&&hm<end):(hm>=start||hm<end);}\nconst out=[];\nfor(const u of users){\n  const lp=localParts(u.timezone||'Africa/Tunis');\n  const target=(u.send_time_local||'00:00').slice(0,5);\n  const [th,tm]=target.split(':').map(Number);\n  const diff=(lp.h*60+lp.m)-(th*60+tm);\n  if(diff<0||diff>=15) continue; // 15-min window, no duplicate\n  if(inQuiet(lp.hm,u.quiet_hours_start,u.quiet_hours_end)) continue;\n  if(String(u.last_sent_date||'').slice(0,10)===now.toISOString().slice(0,10)) continue;\n  const pool=content.filter(c=>(catMap[u.category]||[]).includes(c.category));\n  if(!pool.length) continue;\n  // Personal day counter: each user starts at day 1 on their own start_date.\n  const s=new Date(u.start_date||now); const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());\n  const startUTC=Date.UTC(s.getFullYear(),s.getMonth(),s.getDate());\n  const rawDay=Math.floor((today-startUTC)/86400000)+1;\n  const cycle=Number(u.cycle_length||30)||30;\n  const dayIndex=((Math.max(rawDay,1)-1)%cycle)+1;\n  const item=pool[(dayIndex-1)%pool.length];\n  const msg=`🌿 ${item.title||''}\\n${item.arabic_text||''}\\n\\n${item.translation?item.translation+'\\n':''}المصدر: ${item.source||''} ${item.reference||''}${item.grading?' ('+item.grading+')':''}`.trim();\n  if(locked.has(`${u.id}|telegram|${u.category}`)) continue;\n  if(locked.has(`${u.id}|email|${u.category}`)) continue;\n  if(u.tg_enabled&&u.telegram_chat_id) out.push({json:{user_id:u.id,channel:'telegram',destination:String(u.telegram_chat_id),category:u.category,content_id:item.id,message:msg,tz:u.timezone,day_index:dayIndex,pool_size:pool.length,initial_list:pool.length<30}});\n  if(u.em_enabled&&u.email_verified&&u.email) out.push({json:{user_id:u.id,channel:'email',destination:u.email,category:u.category,content_id:item.id,message:msg,tz:u.timezone,day_index:dayIndex,pool_size:pool.length,initial_list:pool.length<30}});\n}\nreturn out;\n"
+      },
+      "id": "e4",
+      "name": "Compute Per-User Timezone Delivery",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO delivery_log (user_id, channel, category, content_id, day_index, status)\nVALUES ($1,$2,$3,$4,$5,'queued')\nON CONFLICT DO NOTHING\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Compute Per-User Timezone Delivery').item.json.user_id, $('Compute Per-User Timezone Delivery').item.json.channel, $('Compute Per-User Timezone Delivery').item.json.category, $('Compute Per-User Timezone Delivery').item.json.content_id, $('Compute Per-User Timezone Delivery').item.json.day_index] }}"
+        }
+      },
+      "id": "q4d",
+      "name": "Reserve Deliveries (per channel)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        940,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 30,
+        "options": {}
+      },
+      "id": "b4",
+      "name": "Split In Batches (30)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "telegram",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Split In Batches (30)').item.json.channel }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "email",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Split In Batches (30)').item.json.channel }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "sw4",
+      "name": "Channel Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1420,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Split In Batches (30)').item.json.destination }}",
+        "text": "={{ $('Split In Batches (30)').item.json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "t4",
+      "name": "Telegram Send (private)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1660,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "ghanjatiahmed30@gmail.com",
+        "toEmail": "={{ $('Split In Batches (30)').item.json.destination }}",
+        "subject": "🌙 Daily Islamic Companion",
+        "text": "={{ $('Split In Batches (30)').item.json.message }}",
+        "options": {}
+      },
+      "id": "em4",
+      "name": "Email Send (configure SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1660,
+        420
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "xZ3zl0k2hoNh5jGz",
+          "name": "Companion SMTP Admin"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE delivery_log SET status='sent', sent_at=now() WHERE id=$1;",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Reserve Deliveries (per channel)').item.json.id }}] }}"
+        }
+      },
+      "id": "q4ok",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1900,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE delivery_log SET status='failed', error=$2, retry_count=retry_count+1 WHERE id=$1 AND retry_count<3;",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Reserve Deliveries (per channel)').item.json.id }}, ={{ $json.error?.message || $json.message || 'send error' }}] }}"
+        }
+      },
+      "id": "q4err",
+      "name": "Mark Failed (retry limited)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1900,
+        480
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "c4",
+      "name": "Continue Loop",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2140,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Personalized Delivery Engine\n- 15-min scheduler computes each user's local time\n- 4 categories, quiet hours, pause respected\n- Per-channel duplicate DB guard (reads today's queued+sent locks + unique indexes)\n- Telegram and email independent (one failure won't stop other)\n- Email requires verified address + configured SMTP",
+        "height": 210,
+        "width": 460,
+        "color": 6
+      },
+      "id": "st4",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT DISTINCT user_id, channel, category FROM delivery_log WHERE delivery_date=CURRENT_DATE AND status IN ('queued','sent');",
+        "options": {}
+      },
+      "id": "q4lock",
+      "name": "Read Today Delivery Locks",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        520
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Read Approved Content Library",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Approved Content Library": {
+      "main": [
+        [
+          {
+            "node": "Read Users + Prefs + Channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Users + Prefs + Channels": {
+      "main": [
+        [
+          {
+            "node": "Read Today Delivery Locks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Per-User Timezone Delivery": {
+      "main": [
+        [
+          {
+            "node": "Reserve Deliveries (per channel)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reserve Deliveries (per channel)": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches (30)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Channel Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel Switch": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send (private)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Send (configure SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Telegram Send (private)": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed (retry limited)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Send (configure SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed (retry limited)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent": {
+      "main": [
+        [
+          {
+            "node": "Continue Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed (retry limited)": {
+      "main": [
+        [
+          {
+            "node": "Continue Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Continue Loop": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches (30)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Today Delivery Locks": {
+      "main": [
+        [
+          {
+            "node": "Compute Per-User Timezone Delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

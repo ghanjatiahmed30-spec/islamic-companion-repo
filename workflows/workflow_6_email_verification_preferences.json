@@ -1,0 +1,466 @@
+{
+  "id": "GLOBALCOMPEMAIL001",
+  "name": "Global Companion - Email Verification & Preferences",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "companion/email-request",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh_req",
+      "name": "Webhook: Request Email Verification",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        240
+      ],
+      "webhookId": "companion-email-request"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst body=$input.first().json.body||{};\nconst email=String(body.email||'').trim().toLowerCase();\nconst lang=['ar','en','fr'].includes(body.language)?body.language:'ar';\nif(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return [{json:{ok:false,status:400,message:'Invalid email'}}];\nconst crypto=require('crypto');\nconst token=crypto.randomBytes(32).toString('hex');\nconst hash=crypto.createHash('sha256').update(token).digest('hex');\nreturn [{json:{ok:true,email,language:lang,token,token_hash:hash,expires_at:new Date(Date.now()+24*3600*1000).toISOString()}}];\n"
+      },
+      "id": "v6",
+      "name": "Validate + Generate Hashed Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "sw6",
+      "name": "Webhook Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        700,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nINSERT INTO users (email, preferred_language, consent_at, start_date)\nVALUES ($1,$2,now(),CURRENT_DATE) ON CONFLICT (email) DO UPDATE SET updated_at=now()\nRETURNING id, email, status;\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Validate + Generate Hashed Token').item.json.email }}, ={{ $('Validate + Generate Hashed Token').item.json.language }}] }}"
+        }
+      },
+      "id": "q6u",
+      "name": "Upsert User Email (unverified)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        940,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO email_verification_tokens (user_id,email,token_hash,expires_at) VALUES ($1,$2,$3,$4);",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Upsert User Email (unverified)').item.json.id }}, ={{ $('Validate + Generate Hashed Token').item.json.email }}, ={{ $('Validate + Generate Hashed Token').item.json.token_hash }}, ={{ $('Validate + Generate Hashed Token').item.json.expires_at }}] }}"
+        }
+      },
+      "id": "q6t",
+      "name": "Store Hashed Verification Token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Verification email requested (if valid)."
+      },
+      "id": "resp_req",
+      "name": "Respond Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1420,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "Invalid email.",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "resp_bad",
+      "name": "Respond Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "path": "companion/email-verify",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh_ver",
+      "name": "Webhook: Verify Token",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        640
+      ],
+      "webhookId": "companion-email-verify"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst q=$input.first().json.query||{};\nconst token=String(q.token||'');\nconst crypto=require('crypto');\nreturn [{json:{token_hash:crypto.createHash('sha256').update(token).digest('hex')}}];\n"
+      },
+      "id": "v6b",
+      "name": "Hash Incoming Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH t AS (\n SELECT id,user_id,email FROM email_verification_tokens\n WHERE token_hash=$1 AND used_at IS NULL AND expires_at>now()\n)\nUPDATE email_verification_tokens SET used_at=now() WHERE id IN (SELECT id FROM t);\nUPDATE users SET email_verified=true, status=CASE WHEN status='unsubscribed' THEN 'unsubscribed' ELSE 'active' END, updated_at=now()\nWHERE id IN (SELECT user_id FROM t);\nINSERT INTO user_channels (user_id,channel,enabled)\nSELECT user_id,'email',true FROM t ON CONFLICT (user_id,channel) DO UPDATE SET enabled=true, updated_at=now();\nSELECT user_id,email FROM t;\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Hash Incoming Token').item.json.token_hash }}] }}"
+        }
+      },
+      "id": "q6v",
+      "name": "Verify & Activate Email Channel",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        640
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "تم تأكيد إيميلك ✅ / Email verified."
+      },
+      "id": "resp_ver",
+      "name": "Respond Verified",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "path": "companion/unsubscribe",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh_un",
+      "name": "Webhook: Unsubscribe",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        220,
+        900
+      ],
+      "webhookId": "companion-unsubscribe"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst q=$input.first().json.query||{};\nconst crypto=require('crypto');\nreturn [{json:{token_hash:crypto.createHash('sha256').update(String(q.token||'')).digest('hex')}}];\n"
+      },
+      "id": "v6c",
+      "name": "Hash Unsubscribe Token",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nWITH t AS (SELECT user_id FROM email_verification_tokens WHERE token_hash=$1 AND purpose='unsubscribe')\nUPDATE users SET status='unsubscribed', updated_at=now() WHERE id IN (SELECT user_id FROM t);\nUPDATE user_channels SET enabled=false WHERE user_id IN (SELECT user_id FROM t);\nSELECT count(*) AS affected FROM t;\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Hash Unsubscribe Token').item.json.token_hash }}] }}"
+        }
+      },
+      "id": "q6un",
+      "name": "Disable Channels + Mark Unsubscribed",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        900
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "تم إلغاء الاشتراك / Unsubscribed."
+      },
+      "id": "resp_un",
+      "name": "Respond Unsubscribed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        940,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Email Verification & Preferences\n- Secure random token, SHA-256 hash stored (never raw token)\n- 24h expiry, one-time use\n- No user Gmail passwords or OAuth\n- Email channel enabled ONLY after verification+consent\n- SMTP credential NOT configured: sending step requires verified sender",
+        "height": 220,
+        "width": 440,
+        "color": 3
+      },
+      "id": "st6",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ghanjatiahmed30@gmail.com",
+        "toEmail": "={{ $('Validate + Generate Hashed Token').item.json.email }}",
+        "subject": "تأكيد إيميلك - الرفيق الإسلامي اليومي",
+        "emailType": "text",
+        "message": "={{ 'اضغط لتأكيد إيميلك خلال 24 ساعة: ' + ($env.WEBHOOK_URL || 'http://localhost:5678') + '/webhook/companion/email-verify?token=' + $('Validate + Generate Hashed Token').item.json.token + '\\n\\nخدمة مجانية خالصة. يمكنك إلغاء الاشتراك في أي وقت.' }}",
+        "options": {}
+      },
+      "id": "em6",
+      "name": "Send Verification Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1300,
+        220
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "xZ3zl0k2hoNh5jGz",
+          "name": "Companion SMTP Admin"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook: Request Email Verification": {
+      "main": [
+        [
+          {
+            "node": "Validate + Generate Hashed Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate + Generate Hashed Token": {
+      "main": [
+        [
+          {
+            "node": "Webhook Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Valid?": {
+      "main": [
+        [
+          {
+            "node": "Upsert User Email (unverified)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert User Email (unverified)": {
+      "main": [
+        [
+          {
+            "node": "Store Hashed Verification Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Hashed Verification Token": {
+      "main": [
+        [
+          {
+            "node": "Send Verification Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Verify Token": {
+      "main": [
+        [
+          {
+            "node": "Hash Incoming Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Incoming Token": {
+      "main": [
+        [
+          {
+            "node": "Verify & Activate Email Channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify & Activate Email Channel": {
+      "main": [
+        [
+          {
+            "node": "Respond Verified",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook: Unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Hash Unsubscribe Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hash Unsubscribe Token": {
+      "main": [
+        [
+          {
+            "node": "Disable Channels + Mark Unsubscribed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Disable Channels + Mark Unsubscribed": {
+      "main": [
+        [
+          {
+            "node": "Respond Unsubscribed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Verification Email": {
+      "main": [
+        [
+          {
+            "node": "Respond Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

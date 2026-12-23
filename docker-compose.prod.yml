@@ -1,0 +1,91 @@
+# Production compose for a small VPS (CPU, 1-2 GB RAM is enough for a small list).
+# HTTPS is handled by a reverse proxy (Caddy example below) or Cloudflare Tunnel.
+#
+# Usage:
+#   cp .env.example .env  (fill values; never commit .env)
+#   docker compose -f docker-compose.prod.yml up -d
+#
+# If you prefer an external managed Postgres (e.g. Neon), remove the postgres
+# service and set DB_TYPE/DB_POSTGRESDB_* on n8n instead.
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: n8n-prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - TZ=${TZ:-Africa/Tunis}
+      - GENERIC_TIMEZONE=${TZ:-Africa/Tunis}
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=https://${N8N_HOST}/
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_PROXY_HOPS=1
+      - N8N_SECURE_COOKIE=true
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=168
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/data/workflows:ro
+      - ./db:/data/db:ro
+    networks:
+      - companion_net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: companion-postgres-prod
+    restart: unless-stopped
+    environment:
+      - TZ=${TZ:-Africa/Tunis}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - companion_pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/migration_personal_counter.sql:/docker-entrypoint-initdb.d/02-migration.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - companion_net
+
+  # HTTPS termination (pick ONE):
+  # 1) Caddy with automatic TLS (uncomment and set N8N_HOST to your domain):
+  # caddy:
+  #   image: caddy:2-alpine
+  #   restart: unless-stopped
+  #   ports: ["80:80", "443:443"]
+  #   command: caddy reverse-proxy --from https://${N8N_HOST} --to http://n8n:5678
+  #   networks: [companion_net]
+  #
+  # 2) Cloudflare Tunnel (no open ports needed):
+  # cloudflared:
+  #   image: cloudflare/cloudflared:latest
+  #   restart: unless-stopped
+  #   command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+  #   networks: [companion_net]
+
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    container_name: gotenberg-prod
+    restart: unless-stopped
+    networks:
+      - companion_net
+
+volumes:
+  n8n_data:
+    name: n8n_prod_data
+  companion_pgdata:
+    name: companion_pgdata_prod
+
+networks:
+  companion_net:
+    name: companion_net_prod

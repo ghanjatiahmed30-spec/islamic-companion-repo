@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الرفيق الإسلامي اليومي — تسجيل مجاني</title>
+<style>
+  :root { --green:#1f5d3f; --gold:#b78e42; --cream:#fdfbf5; --ink:#2f3a33; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", serif; background:
+    radial-gradient(circle at 0 0, rgba(31,93,63,.08), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(183,142,66,.10), transparent 40%), var(--cream);
+    color: var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
+  .card { width:100%; max-width:640px; background:#fffdf8; border:2px solid var(--gold); border-radius:18px;
+    box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 7px #e6d8b8, 0 10px 30px rgba(47,58,51,.08); padding:28px; }
+  .orn { text-align:center; color:var(--gold); letter-spacing:8px; font-size:14px; }
+  h1 { text-align:center; color:var(--green); font-size:24px; margin:8px 0 4px; }
+  .sub { text-align:center; color:#7a6a45; font-size:13px; margin-bottom:18px; }
+  .badge { display:block; width:max-content; margin:0 auto 16px; background:var(--green); color:#fff; border-radius:999px; padding:4px 18px; font-size:13px; }
+  label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; color:var(--green); }
+  input[type=text], input[type=email], input[type=time], select {
+    width:100%; padding:10px 12px; border:1px solid #d8cdb2; border-radius:10px; font-size:15px; background:#fff; color:var(--ink); }
+  input:focus, select:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(183,142,66,.18); }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .row { grid-template-columns:1fr; } }
+  .channels { display:flex; gap:10px; flex-wrap:wrap; }
+  .ch { flex:1; min-width:140px; display:flex; align-items:center; gap:8px; border:1px solid #d8cdb2; border-radius:10px; padding:10px 12px; cursor:pointer; background:#fff; transition:.2s; }
+  .ch:has(input:checked) { border-color:var(--green); background:#eef4ee; box-shadow:0 0 0 2px rgba(31,93,63,.12); }
+  .hint { font-size:12px; color:#8a7a55; margin-top:4px; }
+  .consent { margin:16px 0; font-size:13px; color:#5a5140; background:#f6f2e6; border-right:4px solid var(--gold); padding:10px 12px; border-radius:8px; line-height:1.8; }
+  button { width:100%; padding:13px; background:var(--green); color:#fff; border:none; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer; margin-top:6px; }
+  button:hover { background:#174a31; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .divider { height:1px; background:linear-gradient(to left, transparent, var(--gold), transparent); margin:16px 0; }
+  .result { display:none; margin-top:16px; padding:14px; border-radius:10px; font-size:14px; line-height:1.9; }
+  .result.ok { display:block; background:#eef4ee; border:1px solid #cfe0d2; color:var(--green); }
+  .result.err { display:block; background:#fbeeee; border:1px solid #e8c9c9; color:#8a2f2f; }
+  .foot { text-align:center; color:#8a7a55; font-size:12px; margin-top:18px; line-height:1.8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="orn">﴾ ❁ ﴿</div>
+  <h1>الرفيق الإسلامي اليومي</h1>
+  <div class="sub">تذكير يومي بسيط · تعليم تدريجي · مجاني 100% (بلا إعلانات ولا بيع)</div>
+  <span class="badge">تسجيل مجاني في دقيقة</span>
+
+  <form id="f" data-endpoint="__ENDPOINT__">
+    <label for="name">الاسم</label>
+    <input type="text" id="name" name="name" placeholder="اسمك (اختياري)" autocomplete="name">
+
+    <div class="row">
+      <div>
+        <label for="country">الدولة / المدينة</label>
+        <input type="text" id="country" name="country" placeholder="مثال: تونس، صفاقس" list="cities">
+        <datalist id="cities">
+          <option value="تونس"><option value="صفاقس"><option value="سوسة"><option value="الجزائر">
+          <option value="الدار البيضاء"><option value="مصر - القاهرة"><option value="الرياض">
+          <option value="دبي"><option value="باريس"><option value="لندن">
+        </datalist>
+      </div>
+      <div>
+        <label for="tz">المنطقة الزمنية (تُكتشف تلقائياً، عدّلها إذا حبيت)</label>
+        <input type="text" id="tz" name="timezone" placeholder="Africa/Tunis">
+        <div class="hint">مثال: Africa/Tunis · Europe/Paris · Asia/Riyadh</div>
+      </div>
+    </div>
+
+    <label>قناة التوصيل</label>
+    <div class="channels">
+      <label class="ch"><input type="checkbox" name="channel" value="telegram" checked> تيليجرام</label>
+      <label class="ch"><input type="checkbox" name="channel" value="email"> بريد إلكتروني</label>
+    </div>
+
+    <div id="emailBox" style="display:none">
+      <label for="email">الإيميل (نبعثوا رابط تأكيد)</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com">
+    </div>
+
+    <label>أوقاتك المفضلة (يمكنك تعديلها لاحقاً)</label>
+    <div class="row">
+      <div><label for="t1" style="font-weight:400">🌅 صباح</label><input type="time" id="t1" name="morning_time" value="06:30"></div>
+      <div><label for="t2" style="font-weight:400">☀️ منتصف النهار</label><input type="time" id="t2" name="midday_time" value="12:30"></div>
+      <div><label for="t3" style="font-weight:400">🌇 مساء</label><input type="time" id="t3" name="evening_time" value="18:30"></div>
+      <div><label for="t4" style="font-weight:400">🌙 ليل</label><input type="time" id="t4" name="night_time" value="21:30"></div>
+    </div>
+
+    <div class="consent">
+      بإدخالك إيميلك، توافق على استلام رسالة تذكير يومية. يمكنك إلغاء الاشتراك في أي وقت.
+      <br>الخدمة مجانية بالكامل: بلا بيع، بلا إعلانات، بلا تتبّع، وبياناتك محدودة (الاسم اختياري، المدينة، التوقيت، الإيميل/معرّف تيليجرام).
+    </div>
+
+    <div class="divider"></div>
+    <button type="submit" id="btn">سجّلني الآن</button>
+  </form>
+
+  <div id="result" class="result"></div>
+  <div class="foot">نية خالصة · لا فتاوى ولا ادعاءات دينية غير متحققة · لأي مسألة شرعية ارجع لعالم مختص</div>
+</div>
+
+<script>
+  const tzInput = document.getElementById('tz');
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz) tzInput.value = tz;
+  } catch (e) { tzInput.value = 'Africa/Tunis'; }
+
+  const emailBox = document.getElementById('emailBox');
+  const emailCheck = document.querySelector('input[name=channel][value=email]');
+  function syncEmail() { emailBox.style.display = emailCheck.checked ? 'block' : 'none'; }
+  emailCheck.addEventListener('change', syncEmail);
+
+  const form = document.getElementById('f');
+  const result = document.getElementById('result');
+  const btn = document.getElementById('btn');
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const endpoint = form.dataset.endpoint;
+    const fd = new FormData(form);
+    const channels = fd.getAll('channel');
+    const payload = {
+      name: (fd.get('name') || '').toString().trim(),
+      country: (fd.get('country') || '').toString().trim(),
+      timezone: (fd.get('timezone') || 'Africa/Tunis').toString().trim(),
+      channels,
+      email: (fd.get('email') || '').toString().trim(),
+      morning_time: fd.get('morning_time'),
+      midday_time: fd.get('midday_time'),
+      evening_time: fd.get('evening_time'),
+      night_time: fd.get('night_time')
+    };
+    if (!channels.length) return show('err', 'اختار قناة وحدة على الأقل (تيليجرام أو إيميل).');
+    if (channels.includes('email') && !payload.email.includes('@')) return show('err', 'دخل إيميل صحيح باش نبعثولك رابط التأكيد.');
+    btn.disabled = true; btn.textContent = 'جاري التسجيل...';
+    try {
+      const r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
+      let msg = 'تم التسجيل ✅ ';
+      if (j.telegram_link) msg += '<br>ربط تيليجرام: <a href="' + j.telegram_link + '" target="_blank" rel="noopener">اضغط هنا وابدأ المحادثة</a>';
+      if (channels.includes('email')) msg += '<br>بعثنالك إيميل التأكيد — اضغط على الرابط باش تبدأ.';
+      msg += '<br>برنامجك يبدا من اليوم 1 في أول يوم.';
+      show('ok', msg);
+      form.reset(); syncEmail();
+    } catch (e) {
+      show('err', 'صار خطأ: ' + e.message + ' — عاود المحاولة من فضلك.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'سجّلني الآن';
+    }
+  });
+
+  function show(kind, html) { result.className = 'result ' + kind; result.innerHTML = html; }
+</script>
+</body>
+</html>

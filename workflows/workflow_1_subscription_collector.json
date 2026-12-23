@@ -1,0 +1,438 @@
+{
+  "id": "vvObmQK9p4nw2W7r",
+  "name": "Subscription Collector (Telegram Private)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "tg1",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b=$json; let chat, action, payload={};\nif (b.message) {\n  chat=b.message.chat||{}; const t=(b.message.text||'').trim();\n  if (chat.type!=='private') return [];\n  const parts = t.trim().split(/\\s+/);\n  action = (parts[0] || '').toLowerCase()==='/start' ? 'start' : 'text';\n  payload.text = t;\n  payload.start_token = parts[1] || '';\n} else if (b.callback_query) {\n  chat=b.callback_query.message?.chat||{};\n  if (chat.type!=='private') return [];\n  const d=b.callback_query.data||'';\n  action=d.startsWith('lang_')?'language':d.startsWith('tz_')?'timezone':d.startsWith('notif_')?'notif':'';\n  payload.data=d;\n} else return [];\nconst lang = (payload.data||'').replace('lang_','') || 'ar';\nconst tz = (payload.data||'').replace('tz_','') || 'Africa/Tunis';\nreturn [{json:{action, chat_id:String(chat.id||''), telegram_user_id:b.from?.id||b.message?.from?.id||null,\n  first_name:chat.first_name||b.from?.first_name||'', username:chat.username||b.from?.username||'',\n  language:lang, timezone:tz, text:payload.text||'', start_token:payload.start_token||'', callback_query_id:b.callback_query?.id||''}}];\n"
+      },
+      "id": "c1",
+      "name": "Route /start & Onboarding",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nINSERT INTO users (telegram_chat_id, telegram_user_id, first_name, username, preferred_language, timezone, consent_at)\nVALUES ($1, $2, $3, $4, 'ar', 'Africa/Tunis', now())\nON CONFLICT (telegram_chat_id) DO UPDATE SET updated_at=now()\nRETURNING id, preferred_language, timezone, status;\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Route /start & Onboarding').item.json.chat_id }}, ={{ $('Route /start & Onboarding').item.json.telegram_user_id }}, ={{ $('Route /start & Onboarding').item.json.first_name }}, ={{ $('Route /start & Onboarding').item.json.username }}] }}"
+        }
+      },
+      "id": "q1",
+      "name": "Upsert User Profile",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "start",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Route /start & Onboarding').item.json.action }}",
+                    "rightValue": "start",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "language",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Route /start & Onboarding').item.json.action }}",
+                    "rightValue": "language",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "timezone",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Route /start & Onboarding').item.json.action }}",
+                    "rightValue": "timezone",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "sw1",
+      "name": "Onboarding Step Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Route /start & Onboarding').item.json.chat_id }}",
+        "text": "=أهلا بيك 🤲 خدمة مجانية خالصة للتذكير وتعلّم الإسلام.\nاختار لغتك / Choose your language / Choisissez votre langue:",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": [
+            [
+              {
+                "text": "العربية",
+                "callback_data": "lang_ar"
+              },
+              {
+                "text": "English",
+                "callback_data": "lang_en"
+              },
+              {
+                "text": "Français",
+                "callback_data": "lang_fr"
+              }
+            ]
+          ]
+        }
+      },
+      "id": "t_welcome",
+      "name": "Welcome + Language Buttons",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nUPDATE users SET preferred_language=$1, updated_at=now() WHERE telegram_chat_id=$2;\nINSERT INTO user_channels (user_id, channel, enabled) VALUES ((SELECT id FROM users WHERE telegram_chat_id=$2),'telegram',true)\nON CONFLICT (user_id,channel) DO UPDATE SET enabled=true, updated_at=now();\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Route /start & Onboarding').item.json.language }}, ={{ $('Route /start & Onboarding').item.json.chat_id }}] }}"
+        }
+      },
+      "id": "q_lang",
+      "name": "Save Language",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        360
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Route /start & Onboarding').item.json.chat_id }}",
+        "text": "=تم حفظ اللغة ✅\nالمنطقة الزمنية المقترحة: Africa/Tunis\nأكدها أو اختار منطقتك (مثال: Africa/Casablanca, Europe/Paris):",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": [
+            [
+              {
+                "text": "تأكيد Africa/Tunis",
+                "callback_data": "tz_Africa/Tunis"
+              },
+              {
+                "text": "تخطى",
+                "callback_data": "tz_Africa/Tunis"
+              }
+            ]
+          ]
+        }
+      },
+      "id": "t_tz",
+      "name": "Confirm Timezone",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1420,
+        360
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nUPDATE users SET timezone=$1, updated_at=now() WHERE telegram_chat_id=$2;\nINSERT INTO user_reminder_prefs (user_id, category, enabled, send_time_local)\nSELECT id, c.cat, true, c.t::time FROM users u\nCROSS JOIN (VALUES ('morning','06:30'),('midday','12:30'),('evening','18:30'),('night','21:30')) AS c(cat,t)\nWHERE u.telegram_chat_id=$2\nON CONFLICT (user_id,category) DO NOTHING;\n",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Route /start & Onboarding').item.json.timezone }}, ={{ $('Route /start & Onboarding').item.json.chat_id }}] }}"
+        }
+      },
+      "id": "q_tz",
+      "name": "Save Timezone & Default Reminder Prefs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1660,
+        360
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Route /start & Onboarding').item.json.chat_id }}",
+        "text": "=تم التسجيل بنجاح ✅\nتقدر تختار من القائمة: برنامجي اليومي، أذكار، قصص، إعدادات، إيقاف مؤقت أو إلغاء اشتراك.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "t_done",
+      "name": "Registration Confirmed",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1900,
+        360
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Multilingual Private Onboarding\n- Private chat only\n- /start => upsert user in Postgres\n- Language AR/EN/FR, timezone confirm\n- Default 4-category prefs\n- No credential secrets in JSON",
+        "height": 180,
+        "width": 420,
+        "color": 5
+      },
+      "id": "st1",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE users SET telegram_chat_id=$1, telegram_user_id=$2, first_name=COALESCE(NULLIF($3,''),first_name), username=COALESCE(NULLIF($4,''),username), updated_at=now()\nWHERE telegram_link_token=$5 AND $5<>'' AND NOT EXISTS (SELECT 1 FROM users x WHERE x.telegram_chat_id=$1);",
+        "options": {
+          "queryReplacement": "={{ [$('Route /start & Onboarding').item.json.chat_id, $('Route /start & Onboarding').item.json.telegram_user_id, $('Route /start & Onboarding').item.json.first_name, $('Route /start & Onboarding').item.json.username, $('Route /start & Onboarding').item.json.start_token] }}"
+        }
+      },
+      "id": "q_link",
+      "name": "Link Telegram Token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        580,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route /start & Onboarding",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route /start & Onboarding": {
+      "main": [
+        [
+          {
+            "node": "Link Telegram Token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert User Profile": {
+      "main": [
+        [
+          {
+            "node": "Onboarding Step Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Onboarding Step Switch": {
+      "main": [
+        [
+          {
+            "node": "Welcome + Language Buttons",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Language",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Timezone & Default Reminder Prefs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Save Language": {
+      "main": [
+        [
+          {
+            "node": "Confirm Timezone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Timezone & Default Reminder Prefs": {
+      "main": [
+        [
+          {
+            "node": "Registration Confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Telegram Token": {
+      "main": [
+        [
+          {
+            "node": "Upsert User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

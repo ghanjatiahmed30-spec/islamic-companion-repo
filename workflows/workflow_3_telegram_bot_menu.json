@@ -1,0 +1,284 @@
+{
+  "id": "HF0dkMEbyvponJAG",
+  "name": "Islamic Companion - Telegram Bot (Menu & Progress)",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message",
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "tg3",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst b=$json; let chat, data='';\nif (b.callback_query){chat=b.callback_query.message?.chat||{};data=b.callback_query.data||'';}\nelse if (b.message){chat=b.message.chat||{};data=(b.message.text||'').trim();}\nelse return [];\nif (chat.type!=='private') return [];\nreturn [{json:{chat_id:String(chat.id||''), data, is_callback:!!b.callback_query}}];\n"
+      },
+      "id": "r3",
+      "name": "Parse Private Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, preferred_language, status, timezone FROM users WHERE telegram_chat_id=$1;",
+        "options": {
+          "queryReplacement": "={{ [={{ $('Parse Private Request').item.json.chat_id }}] }}"
+        }
+      },
+      "id": "q3",
+      "name": "Load User Profile",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst u=$('Load User Profile').first()?.json||{};\nconst r=$('Parse Private Request').first().json;\nif (!u.id) return [{json:{chat_id:r.chat_id, text:'Please start with /start first.'}}];\nconst lang=u.preferred_language||'ar';\nconst d=r.data;\nconst T={\n ar:{menu:'اختر من القائمة:',program:'📅 برنامجك اليومي: صباح 06:30، ظهر 12:30، مساء 18:30، ليل 21:30 حسب منطقتك '+u.timezone,\n  morning:'📿 أذكار الصباح تُرسل حسب جدولك.',evening:'🌙 أذكار المساء تُرسل حسب جدولك.',\n  stories:'📖 قصص الأنبياء والسيرة من مكتبة موثوقة مع المصدر.',calendar:'🗓 معلومات الغد تُحفظ يوميًا وتُرسل حسب تفضيلك.',\n  settings:'⚙️ الإعدادات عبر /start أو رابط التفضيلات.',pause:'⏸ تم إيقاف الإشعارات مؤقتًا.',resume:'▶️ تم تفعيل الإشعارات.',unsub:'🚫 تم إلغاء الاشتراك.'},\n en:{menu:'Choose an option:',program:'📅 Your daily program follows your timezone '+u.timezone,\n  morning:'📿 Morning adhkar are scheduled.',evening:'🌙 Evening adhkar are scheduled.',\n  stories:'📖 Prophets stories and Seerah with sources.',calendar:'🗓 Tomorrow calendar data is updated daily.',\n  settings:'⚙️ Settings via /start or preferences link.',pause:'⏸ Notifications paused.',resume:'▶️ Notifications resumed.',unsub:'🚫 Unsubscribed.'},\n fr:{menu:'Choisissez une option :',program:'📅 Votre programme suit votre fuseau '+u.timezone,\n  morning:'📿 Les adhkar du matin sont programmés.',evening:'🌙 Les adhkar du soir sont programmés.',\n  stories:'📖 Récits des prophètes et Sirah avec sources.',calendar:'🗓 Le calendrier de demain est mis à jour.',\n  settings:'⚙️ Réglages via /start ou lien de préférences.',pause:'⏸ Notifications en pause.',resume:'▶️ Notifications réactivées.',unsub:'🚫 Désabonné.'}\n};\nconst map={'menu_program':'program','menu_morning':'morning','menu_evening':'evening','menu_stories':'stories','menu_calendar':'calendar','menu_settings':'settings','pause':'pause','resume':'resume','unsubscribe':'unsub'};\nconst key=map[d]||'menu';\nlet text=(T[lang]||T.ar)[key];\nif(key==='calendar'){const cal=$('Read Tomorrow Calendar').first()?.json;\n  if(cal?.hijri_date){text+=`\\n\\n🗓 ${cal.calendar_date} | ${cal.hijri_date} (${cal.source||''})\\n${cal.payload?.caveat||''}`;}\n  else text+='\\n\\n(بيانات التقويم تُحدَّث يوميًا الساعة 02:00)';}\nreturn [{json:{chat_id:r.chat_id, text, action:key, show_menu:key==='menu'}}];\n"
+      },
+      "id": "b3",
+      "name": "Build Localized Menu/Action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        940,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nUPDATE users SET status=CASE WHEN $2='pause' THEN 'paused' WHEN $2='resume' THEN 'active' WHEN $2='unsub' THEN 'unsubscribed' ELSE status END, updated_at=now()\nWHERE telegram_chat_id=$1;\nUPDATE user_channels SET enabled=false WHERE user_id=(SELECT id FROM users WHERE telegram_chat_id=$1) AND $2='unsub';\n",
+        "options": {}
+      },
+      "id": "q_status",
+      "name": "Apply Pause/Resume/Unsubscribe",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1180,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Build Localized Menu/Action').item.json.chat_id }}",
+        "text": "={{ $('Build Localized Menu/Action').item.json.text }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "replyMarkup": "inlineKeyboard",
+          "inlineKeyboard": [
+            [
+              {
+                "text": "📅 My Daily Program",
+                "callback_data": "menu_program"
+              },
+              {
+                "text": "📿 Morning Adhkar",
+                "callback_data": "menu_morning"
+              }
+            ],
+            [
+              {
+                "text": "🌙 Evening Adhkar",
+                "callback_data": "menu_evening"
+              },
+              {
+                "text": "📖 Islamic Stories",
+                "callback_data": "menu_stories"
+              }
+            ],
+            [
+              {
+                "text": "🗓 Tomorrow's Calendar",
+                "callback_data": "menu_calendar"
+              },
+              {
+                "text": "⚙️ Settings",
+                "callback_data": "menu_settings"
+              }
+            ],
+            [
+              {
+                "text": "⏸ Pause",
+                "callback_data": "pause"
+              },
+              {
+                "text": "▶️ Resume",
+                "callback_data": "resume"
+              }
+            ],
+            [
+              {
+                "text": "🚫 Unsubscribe",
+                "callback_data": "unsubscribe"
+              }
+            ]
+          ]
+        }
+      },
+      "id": "t3",
+      "name": "Send Private Reply",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1420,
+        300
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Telegram Menu & Preferences\n- Private only\n- Loads user from Postgres\n- AR/EN/FR responses\n- Pause / Resume / Unsubscribe update DB\n- No user data leaks across chats",
+        "height": 170,
+        "width": 420,
+        "color": 4
+      },
+      "id": "st3",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT calendar_date,hijri_date,source,payload FROM calendar_cache WHERE calendar_date=(CURRENT_DATE+1);",
+        "options": {}
+      },
+      "id": "q3cal",
+      "name": "Read Tomorrow Calendar",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        820,
+        220
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse Private Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Private Request": {
+      "main": [
+        [
+          {
+            "node": "Load User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load User Profile": {
+      "main": [
+        [
+          {
+            "node": "Read Tomorrow Calendar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Localized Menu/Action": {
+      "main": [
+        [
+          {
+            "node": "Apply Pause/Resume/Unsubscribe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply Pause/Resume/Unsubscribe": {
+      "main": [
+        [
+          {
+            "node": "Send Private Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Tomorrow Calendar": {
+      "main": [
+        [
+          {
+            "node": "Build Localized Menu/Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

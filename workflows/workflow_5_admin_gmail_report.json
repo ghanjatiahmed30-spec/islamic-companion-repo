@@ -1,0 +1,183 @@
+{
+  "id": "4sC486kU57lrAbua",
+  "name": "Islamic Companion - Admin Daily Report (Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 21 * * *"
+            }
+          ]
+        }
+      },
+      "id": "s5",
+      "name": "Daily Admin Report 21:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*) AS total, count(*) FILTER (WHERE created_at::date=CURRENT_DATE) AS new_today, count(*) FILTER (WHERE status='paused') AS paused, count(*) FILTER (WHERE status='unsubscribed') AS unsubscribed FROM users;",
+        "options": {}
+      },
+      "id": "q5u",
+      "name": "User Counts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        180
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*) FILTER (WHERE status='sent') AS sent_today, count(*) FILTER (WHERE status='failed') AS failed_today FROM delivery_log WHERE delivery_date=CURRENT_DATE;",
+        "options": {}
+      },
+      "id": "q5d",
+      "name": "Delivery Counts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst u=$('User Counts').first().json, d=$('Delivery Counts').first().json;\nconst body=`Daily Islamic Companion Report (${new Date().toISOString().slice(0,10)})\nUsers total: ${u.total} | New today: ${u.new_today} | Paused: ${u.paused} | Unsubscribed: ${u.unsubscribed}\nDeliveries sent today: ${d.sent_today} | Failed: ${d.failed_today}\n(Administrative only. No promotional user emails.)`;\nreturn [{json:{subject:'[Islamic Companion] Daily Report', body}}];\n"
+      },
+      "id": "b5",
+      "name": "Build Admin Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "resource": "message",
+        "sendTo": "ghanjatiahmed30@gmail.com",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "g5",
+      "name": "Gmail Admin Notify",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        940,
+        300
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "drglr8p6SrZvu193",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "content": "## Admin Daily Report (Gmail)\n- Reads Postgres counts only (no user private data)\n- Replace ghanjatiahmed30@gmail.com with your admin address\n- No promotional emails",
+        "height": 150,
+        "width": 380,
+        "color": 4
+      },
+      "id": "st5",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        200,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Admin Report 21:00": {
+      "main": [
+        [
+          {
+            "node": "User Counts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Delivery Counts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Counts": {
+      "main": [
+        [
+          {
+            "node": "Build Admin Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delivery Counts": {
+      "main": [
+        [
+          {
+            "node": "Build Admin Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Admin Report": {
+      "main": [
+        [
+          {
+            "node": "Send Admin Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

@@ -1,0 +1,464 @@
+{
+  "id": "GLOBALCOMPLANDING01",
+  "name": "Global Companion - Landing Page & Registration",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "companion",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh_get",
+      "name": "Webhook GET Landing",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "companion-landing"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<!DOCTYPE html>\n<html lang=\"ar\" dir=\"rtl\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>الرفيق الإسلامي اليومي — تسجيل مجاني</title>\n<style>\n  :root { --green:#1f5d3f; --gold:#b78e42; --cream:#fdfbf5; --ink:#2f3a33; }\n  * { box-sizing: border-box; }\n  body { margin:0; font-family: \"Segoe UI\", Tahoma, \"Noto Naskh Arabic\", serif; background:\n    radial-gradient(circle at 0 0, rgba(31,93,63,.08), transparent 40%),\n    radial-gradient(circle at 100% 100%, rgba(183,142,66,.10), transparent 40%), var(--cream);\n    color: var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }\n  .card { width:100%; max-width:640px; background:#fffdf8; border:2px solid var(--gold); border-radius:18px;\n    box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 7px #e6d8b8, 0 10px 30px rgba(47,58,51,.08); padding:28px; }\n  .orn { text-align:center; color:var(--gold); letter-spacing:8px; font-size:14px; }\n  h1 { text-align:center; color:var(--green); font-size:24px; margin:8px 0 4px; }\n  .sub { text-align:center; color:#7a6a45; font-size:13px; margin-bottom:18px; }\n  .badge { display:block; width:max-content; margin:0 auto 16px; background:var(--green); color:#fff; border-radius:999px; padding:4px 18px; font-size:13px; }\n  label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; color:var(--green); }\n  input[type=text], input[type=email], input[type=time], select {\n    width:100%; padding:10px 12px; border:1px solid #d8cdb2; border-radius:10px; font-size:15px; background:#fff; color:var(--ink); }\n  input:focus, select:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(183,142,66,.18); }\n  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }\n  @media (max-width:560px){ .row { grid-template-columns:1fr; } }\n  .channels { display:flex; gap:10px; flex-wrap:wrap; }\n  .ch { flex:1; min-width:140px; display:flex; align-items:center; gap:8px; border:1px solid #d8cdb2; border-radius:10px; padding:10px 12px; cursor:pointer; background:#fff; transition:.2s; }\n  .ch:has(input:checked) { border-color:var(--green); background:#eef4ee; box-shadow:0 0 0 2px rgba(31,93,63,.12); }\n  .hint { font-size:12px; color:#8a7a55; margin-top:4px; }\n  .consent { margin:16px 0; font-size:13px; color:#5a5140; background:#f6f2e6; border-right:4px solid var(--gold); padding:10px 12px; border-radius:8px; line-height:1.8; }\n  button { width:100%; padding:13px; background:var(--green); color:#fff; border:none; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer; margin-top:6px; }\n  button:hover { background:#174a31; }\n  button:disabled { opacity:.6; cursor:wait; }\n  .divider { height:1px; background:linear-gradient(to left, transparent, var(--gold), transparent); margin:16px 0; }\n  .result { display:none; margin-top:16px; padding:14px; border-radius:10px; font-size:14px; line-height:1.9; }\n  .result.ok { display:block; background:#eef4ee; border:1px solid #cfe0d2; color:var(--green); }\n  .result.err { display:block; background:#fbeeee; border:1px solid #e8c9c9; color:#8a2f2f; }\n  .foot { text-align:center; color:#8a7a55; font-size:12px; margin-top:18px; line-height:1.8; }\n</style>\n</head>\n<body>\n<div class=\"card\">\n  <div class=\"orn\">﴾ ❁ ﴿</div>\n  <h1>الرفيق الإسلامي اليومي</h1>\n  <div class=\"sub\">تذكير يومي بسيط · تعليم تدريجي · مجاني 100% (بلا إعلانات ولا بيع)</div>\n  <span class=\"badge\">تسجيل مجاني في دقيقة</span>\n\n  <form id=\"f\" data-endpoint=\"__ENDPOINT__\">\n    <label for=\"name\">الاسم</label>\n    <input type=\"text\" id=\"name\" name=\"name\" placeholder=\"اسمك (اختياري)\" autocomplete=\"name\">\n\n    <div class=\"row\">\n      <div>\n        <label for=\"country\">الدولة / المدينة</label>\n        <input type=\"text\" id=\"country\" name=\"country\" placeholder=\"مثال: تونس، صفاقس\" list=\"cities\">\n        <datalist id=\"cities\">\n          <option value=\"تونس\"><option value=\"صفاقس\"><option value=\"سوسة\"><option value=\"الجزائر\">\n          <option value=\"الدار البيضاء\"><option value=\"مصر - القاهرة\"><option value=\"الرياض\">\n          <option value=\"دبي\"><option value=\"باريس\"><option value=\"لندن\">\n        </datalist>\n      </div>\n      <div>\n        <label for=\"tz\">المنطقة الزمنية (تُكتشف تلقائياً، عدّلها إذا حبيت)</label>\n        <input type=\"text\" id=\"tz\" name=\"timezone\" placeholder=\"Africa/Tunis\">\n        <div class=\"hint\">مثال: Africa/Tunis · Europe/Paris · Asia/Riyadh</div>\n      </div>\n    </div>\n\n    <label>قناة التوصيل</label>\n    <div class=\"channels\">\n      <label class=\"ch\"><input type=\"checkbox\" name=\"channel\" value=\"telegram\" checked> تيليجرام</label>\n      <label class=\"ch\"><input type=\"checkbox\" name=\"channel\" value=\"email\"> بريد إلكتروني</label>\n    </div>\n\n    <div id=\"emailBox\" style=\"display:none\">\n      <label for=\"email\">الإيميل (نبعثوا رابط تأكيد)</label>\n      <input type=\"email\" id=\"email\" name=\"email\" placeholder=\"you@example.com\">\n    </div>\n\n    <label>أوقاتك المفضلة (يمكنك تعديلها لاحقاً)</label>\n    <div class=\"row\">\n      <div><label for=\"t1\" style=\"font-weight:400\">🌅 صباح</label><input type=\"time\" id=\"t1\" name=\"morning_time\" value=\"06:30\"></div>\n      <div><label for=\"t2\" style=\"font-weight:400\">☀️ منتصف النهار</label><input type=\"time\" id=\"t2\" name=\"midday_time\" value=\"12:30\"></div>\n      <div><label for=\"t3\" style=\"font-weight:400\">🌇 مساء</label><input type=\"time\" id=\"t3\" name=\"evening_time\" value=\"18:30\"></div>\n      <div><label for=\"t4\" style=\"font-weight:400\">🌙 ليل</label><input type=\"time\" id=\"t4\" name=\"night_time\" value=\"21:30\"></div>\n    </div>\n\n    <div class=\"consent\">\n      بإدخالك إيميلك، توافق على استلام رسالة تذكير يومية. يمكنك إلغاء الاشتراك في أي وقت.\n      <br>الخدمة مجانية بالكامل: بلا بيع، بلا إعلانات، بلا تتبّع، وبياناتك محدودة (الاسم اختياري، المدينة، التوقيت، الإيميل/معرّف تيليجرام).\n    </div>\n\n    <div class=\"divider\"></div>\n    <button type=\"submit\" id=\"btn\">سجّلني الآن</button>\n  </form>\n\n  <div id=\"result\" class=\"result\"></div>\n  <div class=\"foot\">نية خالصة · لا فتاوى ولا ادعاءات دينية غير متحققة · لأي مسألة شرعية ارجع لعالم مختص</div>\n</div>\n\n<script>\n  const tzInput = document.getElementById('tz');\n  try {\n    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;\n    if (tz) tzInput.value = tz;\n  } catch (e) { tzInput.value = 'Africa/Tunis'; }\n\n  const emailBox = document.getElementById('emailBox');\n  const emailCheck = document.querySelector('input[name=channel][value=email]');\n  function syncEmail() { emailBox.style.display = emailCheck.checked ? 'block' : 'none'; }\n  emailCheck.addEventListener('change', syncEmail);\n\n  const form = document.getElementById('f');\n  const result = document.getElementById('result');\n  const btn = document.getElementById('btn');\n\n  form.addEventListener('submit', async (ev) => {\n    ev.preventDefault();\n    const endpoint = form.dataset.endpoint;\n    const fd = new FormData(form);\n    const channels = fd.getAll('channel');\n    const payload = {\n      name: (fd.get('name') || '').toString().trim(),\n      country: (fd.get('country') || '').toString().trim(),\n      timezone: (fd.get('timezone') || 'Africa/Tunis').toString().trim(),\n      channels,\n      email: (fd.get('email') || '').toString().trim(),\n      morning_time: fd.get('morning_time'),\n      midday_time: fd.get('midday_time'),\n      evening_time: fd.get('evening_time'),\n      night_time: fd.get('night_time')\n    };\n    if (!channels.length) return show('err', 'اختار قناة وحدة على الأقل (تيليجرام أو إيميل).');\n    if (channels.includes('email') && !payload.email.includes('@')) return show('err', 'دخل إيميل صحيح باش نبعثولك رابط التأكيد.');\n    btn.disabled = true; btn.textContent = 'جاري التسجيل...';\n    try {\n      const r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });\n      const j = await r.json().catch(() => ({}));\n      if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));\n      let msg = 'تم التسجيل ✅ ';\n      if (j.telegram_link) msg += '<br>ربط تيليجرام: <a href=\"' + j.telegram_link + '\" target=\"_blank\" rel=\"noopener\">اضغط هنا وابدأ المحادثة</a>';\n      if (channels.includes('email')) msg += '<br>بعثنالك إيميل التأكيد — اضغط على الرابط باش تبدأ.';\n      msg += '<br>برنامجك يبدا من اليوم 1 في أول يوم.';\n      show('ok', msg);\n      form.reset(); syncEmail();\n    } catch (e) {\n      show('err', 'صار خطأ: ' + e.message + ' — عاود المحاولة من فضلك.');\n    } finally {\n      btn.disabled = false; btn.textContent = 'سجّلني الآن';\n    }\n  });\n\n  function show(kind, html) { result.className = 'result ' + kind; result.innerHTML = html; }\n</script>\n</body>\n</html>\n",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "resp_page",
+      "name": "Respond Landing Page",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "path": "companion/register",
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh_post",
+      "name": "Webhook POST Register",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "companion-register"
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body || {};\nconst crypto = require('crypto');\nconst email = String(b.email || '').trim().toLowerCase();\nconst channels = Array.isArray(b.channels) ? b.channels.filter(c => ['telegram','email'].includes(c)) : [];\nlet tz = String(b.timezone || 'Africa/Tunis').trim();\ntry { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'Africa/Tunis'; }\nconst times = {\n  morning: String(b.morning_time || '06:30'),\n  midday: String(b.midday_time || '12:30'),\n  evening: String(b.evening_time || '18:30'),\n  night: String(b.night_time || '21:30')\n};\nconst okTime = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s);\nfor (const k of Object.keys(times)) if (!okTime(times[k])) times[k] = '06:30';\nconst linkToken = crypto.randomBytes(24).toString('hex');\nconst emailToken = crypto.randomBytes(32).toString('hex');\nconst emailHash = crypto.createHash('sha256').update(emailToken).digest('hex');\nconst errors = [];\nif (!channels.length) errors.push('no_channel');\nif (channels.includes('email') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('bad_email');\nreturn [{ json: {\n  ok: errors.length === 0, errors, name: String(b.name || '').trim().slice(0,80), country: String(b.country || '').trim().slice(0,80),\n  timezone: tz, channels, email: channels.includes('email') ? email : '', times,\n  link_token: linkToken, email_token: emailToken, email_hash: emailHash,\n  expires_at: new Date(Date.now() + 24*3600*1000).toISOString()\n} }];"
+      },
+      "id": "code_reg",
+      "name": "Validate Registration",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if_valid",
+      "name": "Registration Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:false, message:'البيانات ناقصة أو غير صحيحة.', errors: $json.errors }) }}",
+        "options": {
+          "responseCode": 400,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "resp_bad",
+      "name": "Respond Bad Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO users (email, first_name, preferred_language, country, timezone, consent_at, start_date, telegram_link_token)\nVALUES (NULLIF($1,''), NULLIF($2,''), 'ar', NULLIF($3,''), $4, now(), CURRENT_DATE, $5)\nON CONFLICT (email) DO UPDATE SET\n  first_name = COALESCE(NULLIF(EXCLUDED.first_name,''), users.first_name),\n  country = COALESCE(NULLIF(EXCLUDED.country,''), users.country),\n  timezone = EXCLUDED.timezone,\n  telegram_link_token = COALESCE(users.telegram_link_token, EXCLUDED.telegram_link_token),\n  consent_at = COALESCE(users.consent_at, now()), updated_at = now()\nRETURNING id, email, start_date, telegram_link_token;",
+        "options": {
+          "queryReplacement": "={{ [$('Validate Registration').item.json.email, $('Validate Registration').item.json.name, $('Validate Registration').item.json.country, $('Validate Registration').item.json.timezone, $('Validate Registration').item.json.link_token] }}"
+        }
+      },
+      "id": "q_user",
+      "name": "Upsert User (start_date=today)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        660,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_reminder_prefs (user_id, category, enabled, send_time_local)\nVALUES ($1,'morning',true,$2::time),($1,'midday',true,$3::time),($1,'evening',true,$4::time),($1,'night',true,$5::time)\nON CONFLICT (user_id,category) DO UPDATE SET enabled=true, send_time_local=EXCLUDED.send_time_local, updated_at=now();",
+        "options": {
+          "queryReplacement": "={{ [$('Upsert User (start_date=today)').item.json.id, $('Validate Registration').item.json.times.morning, $('Validate Registration').item.json.times.midday, $('Validate Registration').item.json.times.evening, $('Validate Registration').item.json.times.night] }}"
+        }
+      },
+      "id": "q_prefs",
+      "name": "Save Reminder Prefs",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        880,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO user_channels (user_id, channel, enabled)\nSELECT $1, c, true FROM unnest(ARRAY['telegram','email']::text[]) c WHERE c = ANY($2::text[])\nON CONFLICT (user_id, channel) DO UPDATE SET enabled=true, updated_at=now();",
+        "options": {
+          "queryReplacement": "={{ [$('Upsert User (start_date=today)').item.json.id, $('Validate Registration').item.json.channels] }}"
+        }
+      },
+      "id": "q_ch",
+      "name": "Save Channels",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1100,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $('Validate Registration').item.json.channels.includes('email') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if_email",
+      "name": "Email Channel?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO email_verification_tokens (user_id, email, token_hash, expires_at)\nVALUES ($1,$2,$3,$4);",
+        "options": {
+          "queryReplacement": "={{ [$('Upsert User (start_date=today)').item.json.id, $('Validate Registration').item.json.email, $('Validate Registration').item.json.email_hash, $('Validate Registration').item.json.expires_at] }}"
+        }
+      },
+      "id": "q_tok",
+      "name": "Store Email Token",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1540,
+        260
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "ghanjatiahmed30@gmail.com",
+        "toEmail": "={{ $('Validate Registration').item.json.email }}",
+        "subject": "تأكيد إيميلك — الرفيق الإسلامي اليومي",
+        "emailType": "text",
+        "message": "=السلام عليكم 🌿\n\nتأكيد الاشتراك في التذكير اليومي المجاني:\n{{ $env.WEBHOOK_URL }}webhook/companion/email-verify?token={{ $('Validate Registration').item.json.email_token }}\n\nالرابط صالح 24 ساعة. إذا ما طلبتش التسجيل، تجاهل الرسالة.\nالخدمة مجانية 100% وبلا إعلانات. تلغي الاشتراك وقت ما تحب.\n\n— الرفيق الإسلامي اليومي",
+        "options": {}
+      },
+      "id": "em_verify",
+      "name": "Send Verification Email (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1760,
+        260
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "xZ3zl0k2hoNh5jGz",
+          "name": "Companion SMTP Admin"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const r = $('Validate Registration').first().json;\nconst base = ($env.WEBHOOK_URL || 'http://localhost:5678/').replace(/\\/$/,'');\nconst telegramLink = r.channels.includes('telegram') ? `https://t.me/DailyIslamicCompanionBot?start=${r.link_token}` : null;\nreturn [{json:{ok:true, telegram_link: telegramLink, email_pending: r.channels.includes('email'), start_date: $('Upsert User (start_date=today)').first().json.start_date}}];"
+      },
+      "id": "code_ok",
+      "name": "Prepare OK Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "id": "resp_ok",
+      "name": "Respond Registration OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook GET Landing": {
+      "main": [
+        [
+          {
+            "node": "Respond Landing Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook POST Register": {
+      "main": [
+        [
+          {
+            "node": "Validate Registration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Registration": {
+      "main": [
+        [
+          {
+            "node": "Registration Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registration Valid?": {
+      "main": [
+        [
+          {
+            "node": "Upsert User (start_date=today)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Bad Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert User (start_date=today)": {
+      "main": [
+        [
+          {
+            "node": "Save Reminder Prefs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Reminder Prefs": {
+      "main": [
+        [
+          {
+            "node": "Save Channels",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Channels": {
+      "main": [
+        [
+          {
+            "node": "Email Channel?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Channel?": {
+      "main": [
+        [
+          {
+            "node": "Store Email Token",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare OK Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Email Token": {
+      "main": [
+        [
+          {
+            "node": "Send Verification Email (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Verification Email (SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Prepare OK Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare OK Response": {
+      "main": [
+        [
+          {
+            "node": "Respond Registration OK",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}
