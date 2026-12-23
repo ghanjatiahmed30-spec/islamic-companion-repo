@@ -4,7 +4,9 @@
 #   N8N_ENCRYPTION_KEY, WEBHOOK_URL, NEON_DATABASE_URL,
 #   TELEGRAM_BOT_TOKEN, SMTP_HOST/SMTP_PORT/SMTP_PASSWORD, ADMIN_EMAIL,
 #   N8N_HOST, N8N_PROTOCOL
-FROM docker.n8n.io/n8nio/n8n:latest
+# Official n8n image from Docker Hub (avoids docker.n8n.io rate limits).
+# Note: public.ecr.aws/docker/library/n8n does NOT exist; the official image is n8nio/n8n.
+FROM docker.io/n8nio/n8n:latest
 
 USER root
 COPY --chown=node:node entrypoint.sh /usr/local/bin/companion-entrypoint.sh
