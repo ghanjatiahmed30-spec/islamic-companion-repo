@@ -1,0 +1,527 @@
+{
+  "id": "GLOBALCOMPQUEUEW01",
+  "name": "Global Companion - Queue Worker (1 min, BATCH_SIZE)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "* * * * *"
+            }
+          ]
+        }
+      },
+      "id": "w9s",
+      "name": "Every Minute",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = Number($env.BATCH_SIZE || 25);\nconst n = Math.max(1, Math.min(raw || 25, 100));\nreturn [{ json: { batch_size: n } }];"
+      },
+      "id": "w9b",
+      "name": "Read BATCH_SIZE",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT q.id, q.user_id, q.channel, q.category, q.day_index, q.message, u.telegram_chat_id, u.email, u.email_verified\nFROM message_queue q\nJOIN users u ON u.id = q.user_id\nWHERE q.status = 'pending' AND q.scheduled_at <= now()\nORDER BY q.scheduled_at\nLIMIT $1;",
+        "options": {
+          "queryReplacement": "={{ [$('Read BATCH_SIZE').item.json.batch_size] }}"
+        }
+      },
+      "id": "w9q",
+      "name": "Fetch Pending Batch",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "w9split",
+      "name": "Process One By One",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "outputKey": "telegram",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "telegram",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            },
+            {
+              "outputKey": "email",
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "loose"
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.channel }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "w9switch",
+      "name": "Channel Switch",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $json.telegram_chat_id }}",
+        "text": "={{ $json.message }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "w9tg",
+      "name": "Telegram Send (private)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        180
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "e1",
+              "leftValue": "={{ !!$json.email_verified && String($json.email||'').includes('@') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "w9ifemail",
+      "name": "Email Verified?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ghanjatiahmed30@gmail.com",
+        "toEmail": "={{ $json.email }}",
+        "subject": "🌙 برنامجك اليومي — الرفيق الإسلامي",
+        "emailType": "text",
+        "message": "=تجدون برنامجكم اليومي في هذا الإيميل.\n\nلإدارة التفضيلات أو إلغاء الاشتراك: {{ $env.WEBHOOK_URL }}webhook/companion/unsubscribe\n\n— الرفيق الإسلامي اليومي (خدمة مجانية)",
+        "options": {}
+      },
+      "id": "w9em",
+      "name": "Email Send (SMTP)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        320
+      ],
+      "credentials": {
+        "smtp": {
+          "id": "xZ3zl0k2hoNh5jGz",
+          "name": "Companion SMTP Admin"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE message_queue SET status='sent', sent_at=now(), error=NULL WHERE id=$1;",
+        "options": {
+          "queryReplacement": "={{ [$('Process One By One').item.json.id] }}"
+        }
+      },
+      "id": "w9sent",
+      "name": "Mark Sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1540,
+        240
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE message_queue SET attempts=attempts+1, error=$2, status=CASE WHEN attempts+1>=3 THEN 'failed' ELSE 'pending' END WHERE id=$1;",
+        "options": {
+          "queryReplacement": "={{ [$('Process One By One').item.json.id, $json.error?.message || $json.message || 'send error'] }}"
+        }
+      },
+      "id": "w9fail",
+      "name": "Mark Failed / Retry",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1540,
+        460
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE message_queue SET status='failed', attempts=3, error='no verified destination' WHERE id=$1;",
+        "options": {
+          "queryReplacement": "={{ [$('Process One By One').item.json.id] }}"
+        }
+      },
+      "id": "w9skip",
+      "name": "Skip (no destination)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1320,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 0.5,
+        "unit": "seconds"
+      },
+      "id": "w9wait",
+      "name": "Wait 500ms",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        240
+      ],
+      "webhookId": "wait-500ms"
+    },
+    {
+      "parameters": {},
+      "id": "w9loop",
+      "name": "Back To Loop",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1980,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Queue Worker (every minute)\n- BATCH_SIZE env (default 25, max 100)\n- Reads pending rows where scheduled_at <= now()\n- Sends one by one (Telegram / verified Email)\n- 500ms wait between sends\n- attempts+1 on failure, status=failed at 3\n- Never sends more than BATCH_SIZE per run",
+        "height": 200,
+        "width": 420,
+        "color": 6
+      },
+      "id": "w9note",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        40
+      ]
+    }
+  ],
+  "connections": {
+    "Every Minute": {
+      "main": [
+        [
+          {
+            "node": "Read BATCH_SIZE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read BATCH_SIZE": {
+      "main": [
+        [
+          {
+            "node": "Fetch Pending Batch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Pending Batch": {
+      "main": [
+        [
+          {
+            "node": "Process One By One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process One By One": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Channel Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Channel Switch": {
+      "main": [
+        [
+          {
+            "node": "Telegram Send (private)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email Verified?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (no destination)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Send (private)": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed / Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Verified?": {
+      "main": [
+        [
+          {
+            "node": "Email Send (SMTP)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (no destination)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Send (SMTP)": {
+      "main": [
+        [
+          {
+            "node": "Mark Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Failed / Retry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Sent": {
+      "main": [
+        [
+          {
+            "node": "Wait 500ms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Failed / Retry": {
+      "main": [
+        [
+          {
+            "node": "Wait 500ms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip (no destination)": {
+      "main": [
+        [
+          {
+            "node": "Wait 500ms",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 500ms": {
+      "main": [
+        [
+          {
+            "node": "Back To Loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Back To Loop": {
+      "main": [
+        [
+          {
+            "node": "Process One By One",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Tunis"
+  },
+  "pinData": {},
+  "versionId": "1"
+}

@@ -66,7 +66,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst u=$('User Counts').first().json, d=$('Delivery Counts').first().json;\nconst body=`Daily Islamic Companion Report (${new Date().toISOString().slice(0,10)})\nUsers total: ${u.total} | New today: ${u.new_today} | Paused: ${u.paused} | Unsubscribed: ${u.unsubscribed}\nDeliveries sent today: ${d.sent_today} | Failed: ${d.failed_today}\n(Administrative only. No promotional user emails.)`;\nreturn [{json:{subject:'[Islamic Companion] Daily Report', body}}];\n"
+        "jsCode": "const u=$('User Counts').first().json, d=$('Delivery Counts').first().json, q=$('Queue Counts').first().json;\nconst maxUsers = Number($env.MAX_USERS || 200);\nconst pct = maxUsers > 0 ? Math.round((Number(u.total)/maxUsers)*100) : 0;\nconst warn = pct >= 80 ? `\\n⚠️ تحذير: بلغت ${pct}% من الحد الأقصى للمستخدمين (${maxUsers}).` : '';\nconst body=`Daily Islamic Companion Report (${new Date().toISOString().slice(0,10)})\nUsers total: ${u.total} / ${maxUsers} (${pct}%) | New today: ${u.new_today} | Paused: ${u.paused} | Unsubscribed: ${u.unsubscribed}\nQueue: pending=${q.pending} sent=${q.sent} failed=${q.failed}\nDeliveries sent today: ${d.sent_today} | Failed: ${d.failed_today}\n${warn}\n(Administrative only. No promotional user emails.)`;\nreturn [{json:{subject:'[Islamic Companion] Daily Report', body}}];"
       },
       "id": "b5",
       "name": "Build Admin Report",
@@ -120,6 +120,27 @@
         200,
         40
       ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*) FILTER (WHERE status='pending')::int AS pending, count(*) FILTER (WHERE status='sent')::int AS sent, count(*) FILTER (WHERE status='failed')::int AS failed FROM message_queue;",
+        "options": {}
+      },
+      "id": "q5q",
+      "name": "Queue Counts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        460,
+        580
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
     }
   ],
   "connections": {
@@ -133,6 +154,11 @@
           },
           {
             "node": "Delivery Counts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Queue Counts",
             "type": "main",
             "index": 0
           }
@@ -166,6 +192,17 @@
         [
           {
             "node": "Send Admin Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queue Counts": {
+      "main": [
+        [
+          {
+            "node": "Build Admin Report",
             "type": "main",
             "index": 0
           }

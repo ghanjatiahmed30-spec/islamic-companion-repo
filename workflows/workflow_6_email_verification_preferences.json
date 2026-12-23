@@ -313,6 +313,76 @@
           "name": "Companion SMTP Admin"
         }
       }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*)::int AS c FROM users WHERE status='active';",
+        "options": {}
+      },
+      "id": "q6count",
+      "name": "Count Active Users (Email)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        900,
+        340
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c",
+              "leftValue": "={{ $json.c < Number($env.MAX_USERS || 200) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if6limit",
+      "name": "Under User Limit?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "عذراً، الخدمة ممتلئة حالياً. تابع صفحتنا لفتح أماكن جديدة قريباً إن شاء الله.",
+        "options": {
+          "responseCode": 503
+        }
+      },
+      "id": "resp6full",
+      "name": "Respond Service Full",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1340,
+        460
+      ]
     }
   ],
   "connections": {
@@ -342,7 +412,7 @@
       "main": [
         [
           {
-            "node": "Upsert User Email (unverified)",
+            "node": "Count Active Users (Email)",
             "type": "main",
             "index": 0
           }
@@ -449,6 +519,35 @@
         [
           {
             "node": "Respond Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Active Users (Email)": {
+      "main": [
+        [
+          {
+            "node": "Under User Limit?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Under User Limit?": {
+      "main": [
+        [
+          {
+            "node": "Upsert User Email (unverified)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Service Full",
             "type": "main",
             "index": 0
           }
