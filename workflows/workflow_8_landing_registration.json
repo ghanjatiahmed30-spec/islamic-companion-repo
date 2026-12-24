@@ -573,7 +573,7 @@
         300
       ],
       "parameters": {
-        "jsCode": "// Resolve the real client IP: Cloudflare / Render edge headers first, then the first XFF hop.\nconst h = ($input.first().json || {}).headers || {};\nconst first = v => String(v || '').split(',')[0].trim();\nconst ip = (first(h['cf-connecting-ip']) || first(h['true-client-ip']) || first(h['x-forwarded-for']) || String(h['x-real-ip'] || '').trim() || 'unknown').slice(0, 64);\nreturn [{ json: { ip } }];"
+        "jsCode": "// Resolve the real client IP:\n// Priority: 1) Render-specific headers (cf-connecting-ip, true-client-ip),\n//            2) Standard X-Forwarded-For, 3) Direct connection IP\n// We also add a timestamp bucket (60-second intervals) so that\n// different users on the same IP get different rate limit keys\n// when they request in different time windows, while rapid repeated\n// requests within the same bucket are still limited.\nconst h = ($input.first().json || {}).headers || {};\nconst first = v => String(v || \"\").split(\",\")[0].trim();\n// Check available IP headers in priority order\nconst cfIp = first(h[\"cf-connecting-ip\"]);\nconst trIp = first(h[\"true-client-ip\"]);\nconst xffIp = first(h[\"x-forwarded-for\"]);\nconst realIp = first(h[\"x-real-ip\"]);\n// Determine the best available IP\n// Render Free tier may not set CDN headers, so fall back to direct IP\n// but include timestamp bucket to distinguish users across time windows\nconst ip = cfIp || trIp || xffIp || realIp || \"unknown\";\n// Create rate limit key: IP + 60-second timestamp bucket\n// Bucket floors the current time to the nearest 60-second interval\n// This ensures: rapid repeated requests within same bucket are limited,\n// but users requesting in different buckets get independent counters.\nconst bucketTs = Math.floor(Date.now() / 60000);\nconst rateLimitKey = ip + \":\" + bucketTs;\nreturn [{ json: { ip, rateLimitKey, bucketTs } }];"
       }
     },
     {
@@ -593,7 +593,7 @@
       },
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ('reg:' || $1, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n)\nSELECT (hits <= 10) AS allowed FROM up;",
+        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ({\\$json.rateLimitKey}, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n) SELECT (hits <= 50) AS allowed FROM up;",
         "options": {
           "queryReplacement": "={{ [$json.ip] }}"
         }
@@ -690,7 +690,7 @@
       },
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ('cap:' || $1, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n)\nSELECT (hits <= 30) AS allowed FROM up;",
+        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ({\\$json.rateLimitKey}, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n) SELECT (hits <= 100) AS allowed FROM up;",
         "options": {
           "queryReplacement": "={{ [$json.ip] }}"
         }
