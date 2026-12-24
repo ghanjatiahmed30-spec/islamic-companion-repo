@@ -1,4 +1,4 @@
-{
+﻿{
   "id": "GLOBALCOMPLANDING01",
   "name": "Global Companion - Landing Page & Registration",
   "nodes": [
@@ -50,7 +50,8 @@
         "responseMode": "responseNode",
         "options": {
           "allowedOrigins": "https://ahmedghanajti1-islamic-companion-landing.static.hf.space"
-        }
+        },
+        "allowedOrigins": "*"
       },
       "id": "wh_post",
       "name": "Webhook POST Register",
@@ -118,6 +119,10 @@
               {
                 "name": "Content-Type",
                 "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
               }
             ]
           }
@@ -304,6 +309,10 @@
               {
                 "name": "Content-Type",
                 "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
               }
             ]
           }
@@ -557,6 +566,10 @@
               {
                 "name": "Cache-Control",
                 "value": "no-store"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
               }
             ]
           }
@@ -654,6 +667,10 @@
               {
                 "name": "Cache-Control",
                 "value": "no-store"
+              },
+              {
+                "name": "Access-Control-Allow-Origin",
+                "value": "*"
               }
             ]
           }
