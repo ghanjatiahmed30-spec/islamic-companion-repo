@@ -27,7 +27,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst b=$json; let chat, data='';\nif (b.callback_query){chat=b.callback_query.message?.chat||{};data=b.callback_query.data||'';}\nelse if (b.message){chat=b.message.chat||{};data=(b.message.text||'').trim();}\nelse return [];\nif (chat.type!=='private') return [];\nreturn [{json:{chat_id:String(chat.id||''), data, is_callback:!!b.callback_query}}];\n"
+        "jsCode": "\nconst b=$json; let chat, data='';\nif (b.callback_query){chat=b.callback_query.message?.chat||{};data=b.callback_query.data||'';}\nelse if (b.message){chat=b.message.chat||{};data=(b.message.text||'').trim();}\nelse return [];\nif (chat.type!=='private') return [];\nlet startToken='';\nconst m=data.match(/^\\/start\\s+([A-Za-z0-9_-]+)$/);\nif(m){startToken=m[1]; data='/start';}\nreturn [{json:{chat_id:String(chat.id||''), data, start_token:startToken, is_callback:!!b.callback_query}}];\n"
       },
       "id": "r3",
       "name": "Parse Private Request",
@@ -63,7 +63,7 @@
     },
     {
       "parameters": {
-        "jsCode": "\nconst u=$('Load User Profile').first()?.json||{};\nconst r=$('Parse Private Request').first().json;\nif (!u.id) return [{json:{chat_id:r.chat_id, text:'Please start with /start first.'}}];\nconst lang=u.preferred_language||'ar';\nconst d=r.data;\nconst T={\n ar:{menu:'اختر من القائمة:',program:'📅 برنامجك اليومي: صباح 06:30، ظهر 12:30، مساء 18:30، ليل 21:30 حسب منطقتك '+u.timezone,\n  morning:'📿 أذكار الصباح تُرسل حسب جدولك.',evening:'🌙 أذكار المساء تُرسل حسب جدولك.',\n  stories:'📖 قصص الأنبياء والسيرة من مكتبة موثوقة مع المصدر.',calendar:'🗓 معلومات الغد تُحفظ يوميًا وتُرسل حسب تفضيلك.',\n  settings:'⚙️ الإعدادات عبر /start أو رابط التفضيلات.',pause:'⏸ تم إيقاف الإشعارات مؤقتًا.',resume:'▶️ تم تفعيل الإشعارات.',unsub:'🚫 تم إلغاء الاشتراك.'},\n en:{menu:'Choose an option:',program:'📅 Your daily program follows your timezone '+u.timezone,\n  morning:'📿 Morning adhkar are scheduled.',evening:'🌙 Evening adhkar are scheduled.',\n  stories:'📖 Prophets stories and Seerah with sources.',calendar:'🗓 Tomorrow calendar data is updated daily.',\n  settings:'⚙️ Settings via /start or preferences link.',pause:'⏸ Notifications paused.',resume:'▶️ Notifications resumed.',unsub:'🚫 Unsubscribed.'},\n fr:{menu:'Choisissez une option :',program:'📅 Votre programme suit votre fuseau '+u.timezone,\n  morning:'📿 Les adhkar du matin sont programmés.',evening:'🌙 Les adhkar du soir sont programmés.',\n  stories:'📖 Récits des prophètes et Sirah avec sources.',calendar:'🗓 Le calendrier de demain est mis à jour.',\n  settings:'⚙️ Réglages via /start ou lien de préférences.',pause:'⏸ Notifications en pause.',resume:'▶️ Notifications réactivées.',unsub:'🚫 Désabonné.'}\n};\nconst map={'menu_program':'program','menu_morning':'morning','menu_evening':'evening','menu_stories':'stories','menu_calendar':'calendar','menu_settings':'settings','pause':'pause','resume':'resume','unsubscribe':'unsub'};\nconst key=map[d]||'menu';\nlet text=(T[lang]||T.ar)[key];\nif(key==='calendar'){const cal=$('Read Tomorrow Calendar').first()?.json;\n  if(cal?.hijri_date){text+=`\\n\\n🗓 ${cal.calendar_date} | ${cal.hijri_date} (${cal.source||''})\\n${cal.payload?.caveat||''}`;}\n  else text+='\\n\\n(بيانات التقويم تُحدَّث يوميًا الساعة 02:00)';}\nreturn [{json:{chat_id:r.chat_id, text, action:key, show_menu:key==='menu'}}];\n"
+        "jsCode": "\nconst u=$('Load User Profile').first()?.json||{};\nconst r=$('Parse Private Request').first().json;\nif (!u.id) return [{json:{chat_id:r.chat_id, text:'Please start with /start first.'}}];\nconst lang=u.preferred_language||'ar';\nconst d=r.data;\nconst T={\n ar:{menu:'اختر من القائمة:',program:'📅 برنامجك اليومي: صباح 06:30، ظهر 12:30، ليل 21:00 حسب منطقتك '+u.timezone,\n  morning:'📿 أذكار الصباح تُرسل حسب جدولك.',evening:'🌙 أذكار المساء تُرسل حسب جدولك.',\n  stories:'📖 قصص الأنبياء والسيرة من مكتبة موثوقة مع المصدر.',calendar:'🗓 معلومات الغد تُحفظ يوميًا وتُرسل حسب تفضيلك.',\n  settings:'⚙️ الإعدادات عبر /start أو رابط التفضيلات.',pause:'⏸ تم إيقاف الإشعارات مؤقتًا.',resume:'▶️ تم تفعيل الإشعارات.',unsub:'🚫 تم إلغاء الاشتراك.'},\n en:{menu:'Choose an option:',program:'📅 Your daily program follows your timezone '+u.timezone,\n  morning:'📿 Morning adhkar are scheduled.',evening:'🌙 Evening adhkar are scheduled.',\n  stories:'📖 Prophets stories and Seerah with sources.',calendar:'🗓 Tomorrow calendar data is updated daily.',\n  settings:'⚙️ Settings via /start or preferences link.',pause:'⏸ Notifications paused.',resume:'▶️ Notifications resumed.',unsub:'🚫 Unsubscribed.'},\n fr:{menu:'Choisissez une option :',program:'📅 Votre programme suit votre fuseau '+u.timezone,\n  morning:'📿 Les adhkar du matin sont programmés.',evening:'🌙 Les adhkar du soir sont programmés.',\n  stories:'📖 Récits des prophètes et Sirah avec sources.',calendar:'🗓 Le calendrier de demain est mis à jour.',\n  settings:'⚙️ Réglages via /start ou lien de préférences.',pause:'⏸ Notifications en pause.',resume:'▶️ Notifications réactivées.',unsub:'🚫 Désabonné.'}\n};\nconst map={'menu_program':'program','menu_morning':'morning','menu_evening':'evening','menu_stories':'stories','menu_calendar':'calendar','menu_settings':'settings','pause':'pause','resume':'resume','unsubscribe':'unsub'};\nconst key=map[d]||'menu';\nlet text=(T[lang]||T.ar)[key];\nif(key==='calendar'){const cal=$('Read Tomorrow Calendar').first()?.json;\n  if(cal?.hijri_date){text+=`\\n\\n🗓 ${cal.calendar_date} | ${cal.hijri_date} (${cal.source||''})\\n${cal.payload?.caveat||''}`;}\n  else text+='\\n\\n(بيانات التقويم تُحدَّث يوميًا الساعة 02:00)';}\nreturn [{json:{chat_id:r.chat_id, text, action:key, show_menu:key==='menu'}}];\n"
       },
       "id": "b3",
       "name": "Build Localized Menu/Action",
@@ -204,6 +204,126 @@
           "name": "Companion Postgres"
         }
       }
+    },
+    {
+      "id": "w3extract",
+      "name": "Extract Telegram User ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        460,
+        420
+      ],
+      "parameters": {
+        "jsCode": "const b=$json; const tg=b.from || b.message?.from || b.callback_query?.from || {}; return [{json:{chat_id:b.chat_id, data:b.data, start_token:b.start_token, is_callback:b.is_callback, telegram_user_id:String(tg.id||'')}}];"
+      }
+    },
+    {
+      "id": "w3link",
+      "name": "Link Telegram Account",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        700,
+        420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE users SET telegram_chat_id=$1::bigint, telegram_user_id=$2::bigint, updated_at=now() WHERE telegram_link_token=$3 AND telegram_chat_id IS NULL RETURNING id, first_name;",
+        "options": {
+          "queryReplacement": "={{ [$('Parse Private Request').item.json.chat_id, $('Parse Private Request').item.json.telegram_user_id || null, $('Parse Private Request').item.json.start_token] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "id": "w3checkwelcome",
+      "name": "Check Welcome Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        940,
+        420
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $('Link Telegram Account').first().json.welcome_sent }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "w3sendwelcome",
+      "name": "Send Welcome Message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1180,
+        420
+      ],
+      "parameters": {
+        "operation": "sendMessage",
+        "chatId": "={{ $('Parse Private Request').item.json.chat_id }}",
+        "text": "=بسم الله 🌿\n\nتم تسجيلك بنجاح في الرفيق الإسلامي اليومي.\n\nسيبدأ برنامجك غداً بإذن الله، وتصل لك ثلاث رسائل يومياً في أوقاتها:\n• الصباح 06:30\n• الظهيرة 12:30\n• الليل 21:00\n\nلاستلام تذكيراتك، تأكد من الضغط على «Start» في محادثة البوت.\n\n— الرفيق الإسلامي اليومي (مجاني، بلا إعلانات)",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parseMode": "Markdown"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "lwG1utg2Uno6ZxHa",
+          "name": "Companion Telegram Bot"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "w3markwelcome",
+      "name": "Mark Welcome Sent",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        1420,
+        420
+      ],
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE users SET welcome_sent = TRUE, updated_at = now() WHERE telegram_chat_id = $1::bigint RETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [$('Parse Private Request').item.json.chat_id] }}"
+        }
+      },
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
     }
   ],
   "connections": {
@@ -222,7 +342,7 @@
       "main": [
         [
           {
-            "node": "Load User Profile",
+            "node": "Extract Telegram User ID",
             "type": "main",
             "index": 0
           }
@@ -272,9 +392,71 @@
           }
         ]
       ]
+    },
+    "Extract Telegram User ID": {
+      "main": [
+        [
+          {
+            "node": "Link Telegram Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link Telegram Account": {
+      "main": [
+        [
+          {
+            "node": "Check Welcome Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Welcome Status": {
+      "main": [
+        [
+          {
+            "node": "Send Welcome Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Message": {
+      "main": [
+        [
+          {
+            "node": "Mark Welcome Sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Welcome Sent": {
+      "main": [
+        [
+          {
+            "node": "Load User Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "timezone": "Africa/Tunis"

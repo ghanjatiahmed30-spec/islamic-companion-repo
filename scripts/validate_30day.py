@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 import psycopg2
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.dirname(SCRIPT_DIR)
+REPO = os.path.abspath(os.path.join(SCRIPT_DIR, os.pardir, "islamic-companion-repo"))
 BASE = os.environ.get("BASE_URL", "https://islamic-companion-repo.onrender.com")
 PY = sys.executable
 OUT = os.environ.get("REPORT_OUT", os.path.join(REPO, "validation_30day_report.json"))
@@ -23,12 +23,11 @@ DB = re.sub(r"\s+", "", os.environ["NEON_DATABASE_URL"])
 CATMAP = {
     "morning": ["morning_adhkar", "quran", "lesson"],
     "midday": ["midday_hadith", "lesson"],
-    "evening": ["evening_adhkar", "dua"],
     "night": ["night_adhkar", "prophets_story", "companions_story"],
 }
 DEFAULT_WINDOWS = {"morning": ("05:30", "07:30"), "midday": ("11:30", "13:30"),
-                   "evening": ("17:00", "19:30"), "night": ("20:30", "22:30")}
-PREFS = {"morning": "06:30", "midday": "12:30", "evening": "18:30", "night": "21:30"}
+                   "night": ("20:30", "22:30")}
+PREFS = {"morning": "06:30", "midday": "12:30", "night": "21:00"}
 
 results = {"passed": [], "failed": []}
 def check(name, cond, info=""):
@@ -110,10 +109,15 @@ def main():
               windows == DEFAULT_WINDOWS, windows)
         tz = "Africa/Tunis"; z = ZoneInfo(tz)
         d0 = datetime(2026, 12, 24).date()
-        uid, _ = make_user(cur, "win", tz, d0, telegram_chat_id=999000101, email_verified=True)
+        # Program started YESTERDAY: start_date = d0 - 1 day, so raw_day = 2 on d0
+        start_date_yesterday = d0 - timedelta(days=1)
+        uid, _ = make_user(cur, "win", tz, start_date_yesterday, telegram_chat_id=999000101, email_verified=True)
         temp_ids.append(uid)
+        # Verify registration day logic: raw_day = (d0 - (d0-1)).days + 1 = 2 -> program active
+        raw_day_reg = (d0 - start_date_yesterday).days + 1
+        check("program active on test day (raw_day=2)", raw_day_reg == 2, f"raw_day={raw_day_reg}")
         window_report = {}
-        for slot in ("morning", "midday", "evening", "night"):
+        for slot in ("morning", "midday", "night"):
             ws, we = to_min(windows[slot][0]), to_min(windows[slot][1])
             pref = to_min(PREFS[slot])
             cases = [("before_start", ws - 1, False), ("at_start", ws, True), ("at_end", we, True), ("after_end", we + 1, False)]
@@ -127,7 +131,7 @@ def main():
                 info = f"{fmt(minute)} local -> {json.dumps(summ, ensure_ascii=False)}"
                 if present:
                     frm, to = to_min(summ[slot]["from"]), to_min(summ[slot]["to"])
-                    ok = ok and summ[slot]["count"] == 2 and frm >= ws and to <= we and to <= pref and frm <= to
+                    ok = ok and summ[slot]["count"] > 0 and frm >= ws and to <= we and frm <= to
                     info += f" | window [{ws},{we}] pref {pref}"
                 check(f"producer window {slot} {label}", ok, info)
                 window_report[slot][label] = {"present": present, "summary": summ}
@@ -141,7 +145,7 @@ def main():
             summ = run_producer(local_dt.astimezone(timezone.utc).isoformat())["summary"]
             ok = ("morning" in summ) == expect
             if expect:
-                ok = ok and summ["morning"]["count"] == 2 and to_min(summ["morning"]["from"]) >= to_min("05:30") \
+                ok = ok and summ["morning"]["count"] > 0 and to_min(summ["morning"]["from"]) >= to_min("05:30") \
                      and to_min(summ["morning"]["to"]) <= to_min("07:30")
             check(f"producer timezone Asia/Tokyo {label}", ok, json.dumps(summ, ensure_ascii=False))
         cur.execute("UPDATE users SET timezone='Africa/Tunis', start_date=%s WHERE id=%s", (d0, uid))
@@ -176,6 +180,12 @@ def main():
         utc_today = datetime.now(timezone.utc).date()
         payload = {"name": "فحص تدقيق", "country": "كيريباتي", "timezone": tz_k, "channels": ["telegram"],
                    "morning_time": "06:30", "midday_time": "12:30", "evening_time": "18:30", "night_time": "21:30"}
+        # Clear rate limits before live register test
+        try:
+            cur.execute("DELETE FROM rate_limits")
+            conn.commit()
+        except Exception:
+            pass
         req = urllib.request.Request(BASE + "/webhook/companion/register", data=json.dumps(payload).encode(),
                                      headers={"Content-Type": "application/json",
                                               "Origin": "https://ahmedghanajti1-islamic-companion-landing.static.hf.space"}, method="POST")

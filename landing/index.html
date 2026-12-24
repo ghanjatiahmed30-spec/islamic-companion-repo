@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>الرفيق الإسلامي اليومي — رفيقٌ يوميٌّ يعيد إلى يومك نوره وسكينته</title>
-<meta name="description" content="تذكيرات يومية مختارة بعناية: أذكار الصباح والمساء، حديث صحيح بدرجته، دعاء موثّق وقصص قصيرة — برنامج مجاني 30 يوماً على تيليجرام أو البريد.">
+<meta name="description" content="تذكيرات يومية مختارة بعناية: أذكار الصباح، حديث صحيح مع فائدة ظهراً، وأذكار المساء مع قصة وقبيل النوم ليلاً — برنامج مجاني 30 يوماً على تيليجرام أو البريد.">
 <meta name="theme-color" content="#F8F4EA">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E5A46'/%3E%3Cpath d='M42 14a20 20 0 1 0 0 36 16 16 0 0 1 0-36z' fill='%23E3C789'/%3E%3Cpath d='M46 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23E3C789'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,7 +162,7 @@
   .period{--accent:#A9781F; --tint:#FBF1DA; --accent-line:rgba(169,120,31,.26); --glow:rgba(227,199,137,.55); --bar:linear-gradient(90deg,#E9C77E,#C0994E);
     position:relative; display:flex; flex-direction:column; overflow:hidden; border-radius:24px; padding:24px 20px 20px; background:linear-gradient(180deg,#FFFFFF, rgba(255,255,255,.74)); border:1px solid var(--line); box-shadow:var(--shadow-sm); transition:transform .3s, box-shadow .3s, border-color .3s}
   .period.midday{--accent:#0F7A5E; --tint:#E6F4EE; --accent-line:rgba(15,122,94,.22); --glow:rgba(110,205,170,.42); --bar:linear-gradient(90deg,#4FBF9B,#0F7A5E)}
-  .period.evening{--accent:#B4602B; --tint:#FBEEE2; --accent-line:rgba(180,96,43,.22); --glow:rgba(240,180,130,.5); --bar:linear-gradient(90deg,#EBA772,#B4602B)}
+
   .period.night{--accent:#3B4C8F; --tint:#EAECF8; --accent-line:rgba(59,76,143,.22); --glow:rgba(140,155,225,.4); --bar:linear-gradient(90deg,#7B8BD9,#3B4C8F)}
   .period::before{content:""; position:absolute; inset:0 0 auto 0; height:4px; background:var(--bar)}
   .period::after{content:""; position:absolute; width:150px; height:150px; border-radius:50%; top:-64px; left:-54px; background:radial-gradient(closest-side,var(--glow),transparent); opacity:.75; pointer-events:none}
@@ -214,7 +214,9 @@
   .chat-input{display:flex; align-items:center; justify-content:space-between; margin-top:12px; background:#fff; border:1px solid rgba(16,53,43,.1); border-radius:999px; padding:9px 14px; font-size:11px; color:#93A29A}
 
   /* ============ why bento ============ */
-  .bento{display:grid; grid-template-columns:repeat(12,1fr); gap:18px}
+
+\
+.bento{display:grid; grid-template-columns:repeat(12,1fr); gap:18px}
   .feat{grid-column:span 6; position:relative; overflow:hidden; min-height:310px; display:flex; flex-direction:column; justify-content:flex-end; border-radius:26px; padding:clamp(24px,3vw,34px); background:radial-gradient(120% 130% at 100% 0%, #187259 0%, #0B4336 48%, #072C25 100%); border:1px solid rgba(227,199,137,.4); box-shadow:0 34px 70px -34px rgba(6,42,35,.6)}
   .feat-pattern{position:absolute; inset:0; width:100%; height:100%; opacity:.15; pointer-events:none}
   .feat::after{content:""; position:absolute; width:230px; height:230px; left:-72px; top:-72px; border-radius:50%; background:radial-gradient(closest-side, rgba(227,199,137,.34), transparent); pointer-events:none}
@@ -455,8 +457,7 @@
         <span class="eyebrow"><i aria-hidden="true"></i>مجاني 100% · بلا إعلانات · مصادر موثّقة</span>
         <h1>رفيقٌ يوميٌّ يُعيدُ إلى يومِكَ<br><span class="grad">نورَهُ وسكينتَه</span></h1>
         <p class="lead">
-          تذكيراتٌ مختارةٌ بعنايةٍ تصلك في وقتها: أذكار الصباح والمساء، حديثٌ صحيحٌ بدرجته، دعاءٌ موثّق،
-          وقصصٌ قصيرة — في رحلةِ تعلّمٍ هادئةٍ تمتدّ 30 يوماً. مجانيةٌ بالكامل، بلا إعلاناتٍ ولا بيع.
+          تذكيراتٌ مختارةٌ بعنايةٍ تصلك في وقتها: أذكار الصباح، حديث صحيح مع فائدة ظهراً، وأذكار المساء مع قصة وقبيل النوم ليلاً — في رحلةِ تعلّمٍ هادئةٍ تمتدّ 30 يوماً. مجانيةٌ بالكامل، بلا إعلاناتٍ ولا بيع.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#register">ابدأ رحلتك مجاناً
@@ -515,7 +516,24 @@
         </div>
       </div>
     </div>
-  </section>
+    <!-- ================= personal introduction ================= -->
+  <section class="section" id="intro" style="background:var(--bg); padding-block:clamp(40px,8vw,60px)">
+    <div class="container">
+      <div class="sec-head" style="max-width:600px; margin:0 auto clamp(20px,4vw,32px)">
+        <span class="kicker" style="color:#0E5A46">عن المشروع</span>
+        <h2 style="font-family:var(--font-display); font-weight:600; color:var(--emerald-darkest); font-size:clamp(1.5rem,3vw,2rem); line-height:1.42; margin:0 0 12px">أنا أحمد غنجاتي</h2>
+      </div>
+      <div style="max-width:640px; margin:24px auto 0; text-align:right; direction:rtl; color:var(--ink-soft); font-size:14.5px; line-height:2; direction:rtl">
+        <p style="margin:0 0 16px; line-height:1.8; direction:rtl; color:var(--ink-soft)">أنا أحمد غنجاتي،، أعمل حالياً على تطوير مهاراتي وبناء Portfolio قوي، والاستعداد لتقديم خدمات احترافية.</p>
+        <p style="margin:0 0 16px; line-height:1.8; direction:rtl; color:var(--ink-soft)">أشارك رحلتي وكل خطوة تقرّبني من أهدافي، وأسعى إلى أن تكون الخدمات والمشاريع المرتبطة بالدين مجانية وخالصة للنفع، أما الخدمات الأخرى، وخاصة الخدمات المحلية، فتكون مدفوعة حسب طبيعتها.</p>
+        <p style="margin:0 0 16px; line-height:1.8; direction:rtl; color:var(--ink-soft)">أتمنى أن يكون هذا العمل سبباً في نفع الناس، وأن يجعله الله في ميزان حسناتنا، وسبباً من أسباب دخول الجنة.</p>
+        <p style="margin:0 0 16px; line-height:1.8; direction:rtl; color:var(--ink-strong)" dir="rtl">إذا أعجبتك الفكرة، لا تنسَ مشاركة الرابط مع إخوتك وأصدقاءك، فربما يصل الخير إلى شخص آخر بسببك.</p>
+      </div>
+    </div>
+    <!-- ================= personal introduction ================ -->
+  <section class="section" <!-- ================= personal introduction ================= -->
+</section>
+<!-- ================= personal introduction ================= --></section>
 
   <!-- ================= SOURCES ================= -->
   <section class="sources" aria-label="مصادر النصوص">
@@ -545,7 +563,7 @@
           <span class="step-num" aria-hidden="true">01</span>
           <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
           <h3>سجّل في دقيقة</h3>
-          <p>اختر قناتك (تيليجرام أو البريد)، مدينتك، وأوقاتك المفضلة — بلا بطاقة بنكية.</p>
+          <p>سجّل باسمك ومدينتك وقناة تيليجرام الأساسية — بلا بطاقة بنكية.</p>
         </article>
         <article class="step" style="--i:1">
           <span class="step-num" aria-hidden="true">02</span>
@@ -574,8 +592,8 @@
     <div class="container">
       <div class="sec-head reveal">
         <span class="kicker">برنامجك اليومي</span>
-        <h2>أربع لحظات، في وقتها</h2>
-        <p>لكل فترةٍ نافذة زمنية صارمة — الرسالة التي يفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح مساءً.</p>
+        <h2>ثلاث لحظات، في وقتها</h2>
+        <p>لكل فترةٍ نافذة زمنية صارمة — الرسالة التي تفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح ليلاً.</p>
       </div>
       <div class="periods reveal" data-stagger>
         <article class="period morning" style="--i:0">
@@ -596,16 +614,7 @@
           <p>حديثٌ صحيحٌ بدرجته وفائدةٌ عملية وتذكيرٌ لطيف بالصلاة.</p>
           <div class="period-tags"><span>حديث صحيح</span><span>فائدة</span><span>تذكير</span></div>
         </article>
-        <article class="period evening" style="--i:2">
-          <div class="period-top">
-            <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 3v4M5.5 8.5L7 10M18.5 8.5L17 10M2 22h20"/></svg></span>
-            <span class="period-time">17:00 – 19:30</span>
-          </div>
-          <h3>المساء</h3>
-          <p>أذكار المساء ودعاءٌ موثّقٌ بمصدره يليق بختام نهارك.</p>
-          <div class="period-tags"><span>أذكار المساء</span><span>دعاء</span><span>أثر</span></div>
-        </article>
-        <article class="period night" style="--i:3">
+        <article class="period night" style="--i:2">
           <div class="period-top">
             <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/><path d="M17.2 3.6l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg></span>
             <span class="period-time">20:30 – 22:30</span>
@@ -690,7 +699,7 @@
         <article class="why-card wide" style="--i:3">
           <span class="why-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
           <h3>وقتٌ صارم بلا إزعاج</h3>
-          <p>لكل فترةٍ نافذتها الزمنية؛ الرسالة التي يفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح مساءً.</p>
+          <p>لكل فترةٍ نافذتها الزمنية؛ الرسالة التي تفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح ليلاً.</p>
         </article>
         <article class="why-card wide" style="--i:4">
           <span class="why-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg></span>
@@ -714,7 +723,7 @@
         <div class="reg-copy">
           <span class="kicker">ابدأ اليوم</span>
           <h2>سجّل مجاناً خلال دقيقة</h2>
-          <p>اختر قناتك وأوقاتك المفضلة، وابدأ رحلتك من اليوم الأول — ويمكنك تغيير أي شيء لاحقاً.</p>
+          <p>سجّل باسمك ومدينتك، وابدأ رحلتك من اليوم الأول — ويمكنك تعديل أي شيء لاحقًا.</p>
           <ul class="check-list on-dark">
             <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>أربع نوافذ يومية تناسب إيقاعك</li>
             <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>تيليجرام أو البريد — تختار ما يناسبك</li>
@@ -727,7 +736,7 @@
               <span class="cap-state" id="capState">—</span>
             </div>
             <div class="cap-bar" aria-hidden="true"><i id="capBar"></i></div>
-            <p class="cap-note">العداد يُحدَّث تلقائياً كل دقيقة، والتسجيل يُغلق فور اكتمال العدد.</p>
+            <p class="cap-note">يُحدَّث العداد كل 30 ثانية، ويُغلق التسجيل فور اكتمال العدد.</p>
           </div>
         </div>
 
@@ -741,12 +750,12 @@
             <form id="regForm" novalidate autocomplete="on">
               <div class="form-grid">
                 <div class="field">
-                  <label for="name">الاسم <span class="opt">(اختياري)</span></label>
-                  <input id="name" name="name" type="text" placeholder="اسمك" maxlength="80" autocomplete="name">
+                  <label for="name">الاسم</label>
+                  <input id="name" name="name" type="text" placeholder="اسمك" maxlength="80" autocomplete="name" required>
                 </div>
                 <div class="field">
                   <label for="country">الدولة / المدينة</label>
-                  <input id="country" name="country" type="text" placeholder="مثال: تونس، صفاقس" maxlength="80" list="citiesList" autocomplete="address-level2">
+                  <input id="country" name="country" type="text" placeholder="مثال: تونس، صفاقس" maxlength="80" list="citiesList" autocomplete="address-level2" required>
                   <datalist id="citiesList">
                     <option value="تونس"></option><option value="صفاقس"></option><option value="سوسة"></option><option value="القيروان"></option>
                     <option value="الجزائر"></option><option value="وهران"></option><option value="الدار البيضاء"></option><option value="الرباط"></option>
@@ -761,8 +770,8 @@
 
               <div class="form-row field">
                 <label for="timezone">المنطقة الزمنية</label>
-                <input id="timezone" name="timezone" type="text" placeholder="Africa/Tunis" list="tzList" autocomplete="off" spellcheck="false" dir="ltr">
-                <span class="hint">اكتُشفت تلقائياً من جهازك — يمكنك تعديلها أو اختيار واحدة من القائمة.</span>
+                <input id="timezone" name="timezone" type="text" placeholder="Africa/Tunis" list="tzList" autocomplete="off" spellcheck="false" dir="ltr" readonly>
+                <span class="hint">تُستنتج تلقائياً من دولتك/مدينتك (عرض فقط).</span>
                 <datalist id="tzList"></datalist>
               </div>
 
@@ -770,9 +779,9 @@
                 <span class="field-label">قناة التوصيل</span>
                 <div class="channels" role="group" aria-label="قناة التوصيل">
                   <label class="ch is-on">
-                    <input type="checkbox" name="channel" value="telegram" checked>
+                    <input type="checkbox" name="channel" value="telegram" checked required>
                     <span class="ch-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
-                    <span class="ch-text"><b>تيليجرام <em>موصى به</em></b><small>الأسرع والأوسع — ربط بضغطة واحدة</small></span>
+                    <span class="ch-text"><b>تيليجرام <em>رئيسي — إلزامي</em></b><small>الربط بضغطة واحدة عبر البوت</small></span>
                     <span class="ch-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
                   </label>
                   <label class="ch">
@@ -790,18 +799,8 @@
                 </div>
               </div>
 
-              <div class="form-row">
-                <div class="times-head"><span class="field-label">أوقاتك المفضلة</span><small>بتوقيتك المحلي — يمكنك تعديلها لاحقاً</small></div>
-                <div class="times-grid">
-                  <div class="time-field"><label for="t1">الصباح</label><input id="t1" name="morning_time" type="time" value="06:30" step="300"></div>
-                  <div class="time-field"><label for="t2">الظهيرة</label><input id="t2" name="midday_time" type="time" value="12:30" step="300"></div>
-                  <div class="time-field"><label for="t3">المساء</label><input id="t3" name="evening_time" type="time" value="18:30" step="300"></div>
-                  <div class="time-field"><label for="t4">الليل</label><input id="t4" name="night_time" type="time" value="21:30" step="300"></div>
-                </div>
-              </div>
-
               <div class="consent">
-                بالتسجيل توافق على استلام رسالة تذكير يومية. بياناتك محدودة (الاسم اختياري، المدينة، التوقيت، والبريد أو معرّف تيليجرام) ولا تُشارك مع أي طرف. يمكنك إلغاء الاشتراك في أي وقت.
+                بالتسجيل توافق على استلام رسالة تذكير يومية عبر تيليجرام (والبريد إذا اخترته). بياناتك محدودة (الاسم، المدينة، التوقيت، والقناة المختارة) ولا تُشارك مع أي طرف. يمكنك إلغاء الاشتراك في أي وقت.
               </div>
 
               <div class="form-error" id="formError" role="alert"></div>
@@ -819,9 +818,9 @@
             <div class="state-icon full-ic" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M18.6 4.4l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="currentColor" stroke="none"/></svg>
             </div>
-            <h3 id="fullTitle">اكتمل العدد حالياً (800/800)</h3>
-            <p id="fullMsg">عذراً، اكتمل العدد حالياً (800/800). سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.</p>
-            <span class="full-chip" id="fullChip">الأماكن المتبقية: 0 من 800</span>
+            <h3 id="fullTitle">اكتمل العدد حالياً</h3>
+            <p id="fullMsg">عذراً، اكتمل العدد حالياً. سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.</p>
+            <span class="full-chip" id="fullChip">الأماكن المتبقية: —</span>
             <p class="state-note">نفتح الأماكن الجديدة على دفعات — احفظ الصفحة وعُد قريباً بإذن الله.</p>
           </div>
 
@@ -833,7 +832,7 @@
             <p class="state-lead" id="successLead">أهلاً بك في رحلتك — برنامجك يبدأ من اليوم الأول.</p>
             <a class="btn btn-gold tg-btn" id="tgLink" href="#" target="_blank" rel="noopener" hidden>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
-              افتح تيليجرام واضغط «Start»
+              افتح البوت واضغط Start
             </a>
             <ol class="tg-steps" id="tgSteps" hidden>
               <li>اضغط الزر أعلاه لفتح المحادثة مع البوت.</li>
@@ -858,7 +857,7 @@
       <div class="faq reveal">
         <details class="faq-item" open>
           <summary>هل تصل الرسائل في وقت غير مناسب؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-          <p>لا. لكل فترةٍ نافذتها الصارمة: الصباح 05:30–07:30، الظهيرة 11:30–13:30، المساء 17:00–19:30، والليل 20:30–22:30 بتوقيتك المحلي. الرسالة التي تتأخر عن نافذتها تصبح منتهية ولا تُرسل أبداً — فلا يصلك ذكر الصباح مساءً.</p>
+          <p>لا. لكل فترةٍ نافذتها الصارمة: الصباح 05:30–07:30، الظهيرة 11:30–13:30، والليل 20:30–22:30 بتوقيتك المحلي. الرسالة التي تتأخر عن نافذتها تصبح منتهية ولا تُرسل أبداً — فلا يصلك ذكر الصباح ليلاً.</p>
         </details>
         <details class="faq-item">
           <summary>من أين تأتي النصوص؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
@@ -1354,23 +1353,16 @@
         timezone: String(fd.get('timezone') || '').trim(),
         channels: channels,
         email: String(fd.get('email') || '').trim().toLowerCase(),
-        morning_time: String(fd.get('morning_time') || '06:30'),
-        midday_time: String(fd.get('midday_time') || '12:30'),
-        evening_time: String(fd.get('evening_time') || '18:30'),
-        night_time: String(fd.get('night_time') || '21:30')
+        morning_time: '06:30',
+        midday_time: '12:30',
+        night_time: '21:00'
       };
 
-      if(!payload.channels.length){ setError('اختر قناة واحدة على الأقل: تيليجرام أو البريد الإلكتروني.'); return; }
+      if(!payload.channels.includes('telegram')){ setError('تيليجرام قناة إلزامية — تأكد من تحديدها.'); return; }
       if(payload.channels.indexOf('email') !== -1 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)){
         setError('أدخل بريداً إلكترونياً صحيحاً لتفعيل قناة البريد.');
         if(emailInput) emailInput.focus();
         return;
-      }
-      if(!payload.timezone){ setError('أدخل منطقتك الزمنية (مثال: Africa/Tunis).'); if(tzInput) tzInput.focus(); return; }
-      var rxTime = /^([01]\d|2[0-3]):[0-5]\d$/;
-      var timeKeys = ['morning_time', 'midday_time', 'evening_time', 'night_time'];
-      for(var i = 0; i < timeKeys.length; i++){
-        if(!rxTime.test(payload[timeKeys[i]])){ setError('أدخل أوقاتاً صحيحة للفترات الأربع.'); return; }
       }
 
       setLoading(true);
@@ -1432,7 +1424,7 @@
     /* ---- boot capacity + polling (30s cache, refresh every 60s) ---- */
     applyCapacityUI();
     fetchCapacity(true);
-    window.setInterval(function(){ if(!document.hidden) fetchCapacity(true); }, 60000);
+    window.setInterval(function(){ if(!document.hidden) fetchCapacity(true); }, 30000);
     on(document, 'visibilitychange', function(){
       if(!document.hidden && (Date.now() - state.fetchedAt) > 30000) fetchCapacity(true);
     });

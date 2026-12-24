@@ -38,7 +38,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "WITH claimed AS (\n  SELECT id FROM message_queue\n  WHERE status='pending' AND scheduled_at <= now()\n  ORDER BY scheduled_at\n  LIMIT $1\n  FOR UPDATE SKIP LOCKED\n)\nUPDATE message_queue q\nSET status='processing', processing_at=now()\nFROM claimed c\nWHERE q.id = c.id\nRETURNING q.id, q.user_id, q.channel, q.category, q.day_index, q.message, q.window_end,\n  (SELECT u.telegram_chat_id FROM users u WHERE u.id=q.user_id) AS telegram_chat_id,\n  (SELECT u.email FROM users u WHERE u.id=q.user_id) AS email,\n  (SELECT u.email_verified FROM users u WHERE u.id=q.user_id) AS email_verified,\n  (SELECT u.timezone FROM users u WHERE u.id=q.user_id) AS timezone;",
+        "query": "WITH claimed AS (\n  SELECT id FROM message_queue\n  WHERE status='pending' AND scheduled_at <= now()\n  ORDER BY scheduled_at\n  LIMIT $1\n  FOR UPDATE SKIP LOCKED\n)\nUPDATE message_queue q\nSET status='processing', processing_at=now()\nFROM claimed c\nWHERE q.id = c.id\nRETURNING q.id, q.user_id, q.channel, q.category, q.day_index, q.content_id, q.message, q.window_end,\n  (SELECT u.telegram_chat_id FROM users u WHERE u.id=q.user_id) AS telegram_chat_id,\n  (SELECT u.email FROM users u WHERE u.id=q.user_id) AS email,\n  (SELECT u.email_verified FROM users u WHERE u.id=q.user_id) AS email_verified,\n  (SELECT u.timezone FROM users u WHERE u.id=q.user_id) AS timezone;",
         "options": {
           "queryReplacement": "={{ [$('Compute Effective Batch').item.json.batch_size] }}"
         }
@@ -226,7 +226,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE message_queue SET status='sent', sent_at=now(), error=NULL, processing_at=NULL WHERE id=$1;",
+        "query": "UPDATE message_queue SET status='sent', sent_at=now(), error=NULL, processing_at=NULL WHERE id=$1;\nINSERT INTO delivery_log (user_id, channel, category, content_id, day_index, delivery_date, status) VALUES ($1, (SELECT channel FROM message_queue WHERE id=$1), (SELECT category FROM message_queue WHERE id=$1), (SELECT content_id FROM message_queue WHERE id=$1), (SELECT day_index FROM message_queue WHERE id=$1), CURRENT_DATE, 'sent') ON CONFLICT DO NOTHING;",
         "options": {
           "queryReplacement": "={{ [$('Process One By One').item.json.id] }}"
         }
@@ -249,7 +249,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE message_queue SET attempts=attempts+1, error=$2, processing_at=NULL, status=CASE WHEN attempts+1>=3 THEN 'failed' ELSE 'pending' END WHERE id=$1;",
+        "query": "UPDATE message_queue SET attempts=attempts+1, error=$2, processing_at=NULL, status=CASE WHEN attempts+1>=3 THEN 'failed' ELSE 'pending' END WHERE id=$1;\nINSERT INTO delivery_log (user_id, channel, category, content_id, day_index, delivery_date, status, error) VALUES ($1, (SELECT channel FROM message_queue WHERE id=$1), (SELECT category FROM message_queue WHERE id=$1), (SELECT content_id FROM message_queue WHERE id=$1), (SELECT day_index FROM message_queue WHERE id=$1), CURRENT_DATE, 'failed', $2) ON CONFLICT DO NOTHING;",
         "options": {
           "queryReplacement": "={{ [$('Process One By One').item.json.id, $json.error?.message || $json.message || 'send error'] }}"
         }
@@ -417,7 +417,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "UPDATE message_queue SET status='expired', error=$2, processing_at=NULL WHERE id=$1;",
+        "query": "UPDATE message_queue SET status='expired', error=$2, processing_at=NULL WHERE id=$1;\nINSERT INTO delivery_log (user_id, channel, category, content_id, day_index, delivery_date, status, error) VALUES ($1, (SELECT channel FROM message_queue WHERE id=$1), (SELECT category FROM message_queue WHERE id=$1), (SELECT content_id FROM message_queue WHERE id=$1), (SELECT day_index FROM message_queue WHERE id=$1), CURRENT_DATE, 'expired', $2) ON CONFLICT DO NOTHING;",
         "options": {
           "queryReplacement": "={{ [$('Process One By One').item.json.id, $json.reason || 'window expired'] }}"
         }
