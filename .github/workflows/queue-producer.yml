@@ -1,0 +1,32 @@
+name: Queue Producer
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (print only, no inserts)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: queue-producer
+  cancel-in-progress: false
+
+jobs:
+  producer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install --quiet psycopg2-binary
+      - name: Run queue producer
+        env:
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+          DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'false' }}
+        run: python worker/producer.py

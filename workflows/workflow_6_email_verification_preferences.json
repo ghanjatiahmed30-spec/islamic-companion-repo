@@ -296,7 +296,7 @@
         "toEmail": "={{ $('Validate + Generate Hashed Token').item.json.email }}",
         "subject": "تأكيد إيميلك - الرفيق الإسلامي اليومي",
         "emailType": "text",
-        "message": "={{ 'اضغط لتأكيد إيميلك خلال 24 ساعة: ' + ($env.WEBHOOK_URL || 'http://localhost:5678') + '/webhook/companion/email-verify?token=' + $('Validate + Generate Hashed Token').item.json.token + '\\n\\nخدمة مجانية خالصة. يمكنك إلغاء الاشتراك في أي وقت.' }}",
+        "message": "={{ 'اضغط لتأكيد إيميلك خلال 24 ساعة: ' + (https://islamic-companion-repo.onrender.com/ || 'http://localhost:5678') + '/webhook/companion/email-verify?token=' + $('Validate + Generate Hashed Token').item.json.token + '\\n\\nخدمة مجانية خالصة. يمكنك إلغاء الاشتراك في أي وقت.' }}",
         "options": {}
       },
       "id": "em6",
@@ -317,7 +317,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*)::int AS c FROM users WHERE status='active';",
+        "query": "SELECT count(*)::int AS c, COALESCE((SELECT value::int FROM app_settings WHERE key='max_users'),200) AS max_users;",
         "options": {}
       },
       "id": "q6count",
@@ -346,7 +346,7 @@
           "conditions": [
             {
               "id": "c",
-              "leftValue": "={{ $json.c < Number($env.MAX_USERS || 200) }}",
+              "leftValue": "={{ $json.c < $json.max_users }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",

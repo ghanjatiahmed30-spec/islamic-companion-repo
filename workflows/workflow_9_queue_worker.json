@@ -24,7 +24,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = Number($env.BATCH_SIZE || 25);\nconst n = Math.max(1, Math.min(raw || 25, 100));\nreturn [{ json: { batch_size: n } }];"
+        "jsCode": "return [$input.first()];"
       },
       "id": "w9b",
       "name": "Read BATCH_SIZE",
@@ -201,7 +201,7 @@
         "toEmail": "={{ $json.email }}",
         "subject": "🌙 برنامجك اليومي — الرفيق الإسلامي",
         "emailType": "text",
-        "message": "=تجدون برنامجكم اليومي في هذا الإيميل.\n\nلإدارة التفضيلات أو إلغاء الاشتراك: {{ $env.WEBHOOK_URL }}webhook/companion/unsubscribe\n\n— الرفيق الإسلامي اليومي (خدمة مجانية)",
+        "message": "=تجدون برنامجكم اليومي في هذا الإيميل.\n\nلإدارة التفضيلات أو إلغاء الاشتراك: https://islamic-companion-repo.onrender.com/webhook/companion/unsubscribe\n\n— الرفيق الإسلامي اليومي (خدمة مجانية)",
         "options": {}
       },
       "id": "w9em",
@@ -338,7 +338,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*)::int AS pending FROM message_queue WHERE status='pending';",
+        "query": "SELECT (SELECT count(*)::int FROM message_queue WHERE status='pending') AS pending, (SELECT COALESCE((SELECT value::int FROM app_settings WHERE key='batch_size'),25)) AS batch_size, (SELECT COALESCE((SELECT value::int FROM app_settings WHERE key='queue_backlog_threshold'),500)) AS threshold;",
         "options": {}
       },
       "id": "w9backlog",
@@ -358,7 +358,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const base=Math.max(1,Number($env.BATCH_SIZE||25));\nconst pending=Number($json.pending||0);\nconst threshold=Number($env.QUEUE_BACKLOG_THRESHOLD||500);\n// Adaptive protection for 512MB / 0.1 CPU: halve the batch when the backlog is large.\nconst throttled=pending>threshold;\nconst batch=throttled?Math.max(5,Math.floor(base/2)):base;\nreturn [{json:{batch_size:batch,pending,throttled}}];"
+        "jsCode": "const base=Math.max(1,Number($json.batch_size||25));\nconst pending=Number($json.pending||0);\nconst threshold=Number($json.threshold||500);\n// Adaptive protection for 512MB / 0.1 CPU: halve the batch when the backlog is large.\nconst throttled=pending>threshold;\nconst batch=throttled?Math.max(5,Math.floor(base/2)):base;\nreturn [{json:{batch_size:batch,pending,throttled}}];"
       },
       "id": "w9batch",
       "name": "Compute Effective Batch",

@@ -3,154 +3,533 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الرفيق الإسلامي اليومي — تسجيل مجاني</title>
+<title>الرفيق الإسلامي اليومي — رحلتك اليومية مع الذكر والعلم</title>
+<meta name="description" content="خدمة مجانية للتذكير اليومي وتعلّم الإسلام تدريجياً — أذكار، أحاديث موثقة، قصص الأنبياء والسيرة. بلا إعلانات ولا اختلاق.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-  :root { --green:#1f5d3f; --gold:#b78e42; --cream:#fdfbf5; --ink:#2f3a33; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", serif; background:
-    radial-gradient(circle at 0 0, rgba(31,93,63,.08), transparent 40%),
-    radial-gradient(circle at 100% 100%, rgba(183,142,66,.10), transparent 40%), var(--cream);
-    color: var(--ink); min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; }
-  .card { width:100%; max-width:640px; background:#fffdf8; border:2px solid var(--gold); border-radius:18px;
-    box-shadow: inset 0 0 0 6px #fff, inset 0 0 0 7px #e6d8b8, 0 10px 30px rgba(47,58,51,.08); padding:28px; }
-  .orn { text-align:center; color:var(--gold); letter-spacing:8px; font-size:14px; }
-  h1 { text-align:center; color:var(--green); font-size:24px; margin:8px 0 4px; }
-  .sub { text-align:center; color:#7a6a45; font-size:13px; margin-bottom:18px; }
-  .badge { display:block; width:max-content; margin:0 auto 16px; background:var(--green); color:#fff; border-radius:999px; padding:4px 18px; font-size:13px; }
-  label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px; color:var(--green); }
-  input[type=text], input[type=email], input[type=time], select {
-    width:100%; padding:10px 12px; border:1px solid #d8cdb2; border-radius:10px; font-size:15px; background:#fff; color:var(--ink); }
-  input:focus, select:focus { outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(183,142,66,.18); }
-  .row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  @media (max-width:560px){ .row { grid-template-columns:1fr; } }
-  .channels { display:flex; gap:10px; flex-wrap:wrap; }
-  .ch { flex:1; min-width:140px; display:flex; align-items:center; gap:8px; border:1px solid #d8cdb2; border-radius:10px; padding:10px 12px; cursor:pointer; background:#fff; transition:.2s; }
-  .ch:has(input:checked) { border-color:var(--green); background:#eef4ee; box-shadow:0 0 0 2px rgba(31,93,63,.12); }
-  .hint { font-size:12px; color:#8a7a55; margin-top:4px; }
-  .consent { margin:16px 0; font-size:13px; color:#5a5140; background:#f6f2e6; border-right:4px solid var(--gold); padding:10px 12px; border-radius:8px; line-height:1.8; }
-  button { width:100%; padding:13px; background:var(--green); color:#fff; border:none; border-radius:12px; font-size:17px; font-weight:700; cursor:pointer; margin-top:6px; }
-  button:hover { background:#174a31; }
-  button:disabled { opacity:.6; cursor:wait; }
-  .divider { height:1px; background:linear-gradient(to left, transparent, var(--gold), transparent); margin:16px 0; }
-  .result { display:none; margin-top:16px; padding:14px; border-radius:10px; font-size:14px; line-height:1.9; }
-  .result.ok { display:block; background:#eef4ee; border:1px solid #cfe0d2; color:var(--green); }
-  .result.err { display:block; background:#fbeeee; border:1px solid #e8c9c9; color:#8a2f2f; }
-  .foot { text-align:center; color:#8a7a55; font-size:12px; margin-top:18px; line-height:1.8; }
+  :root{
+    --emerald:#0e6b52; --emerald2:#14916f; --teal:#0bb39a;
+    --gold:#d4af6a; --gold2:#f0dcab; --cream:#f7f1e3; --ink:#e9e2d2;
+    --navy:#060f1e; --stroke:rgba(212,175,106,.28);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Tajawal","Segoe UI",Tahoma,sans-serif; color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 88% -8%, rgba(20,145,111,.28), transparent 62%),
+      radial-gradient(900px 520px at -12% 24%, rgba(212,175,106,.14), transparent 60%),
+      linear-gradient(165deg,#050d1d 0%,#071a17 52%,#040c0a 100%);
+    min-height:100vh; overflow-x:hidden;
+  }
+  .amiri{font-family:"Amiri",serif}
+  #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  #stars{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.8}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:26px 16px 70px}
+
+  /* ---------- hero ---------- */
+  header.hero{perspective:1200px;text-align:center;padding:26px 4px 6px}
+  .hero-card{
+    transform-style:preserve-3d;transition:transform .18s ease;
+    background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+    border:1px solid var(--stroke);border-radius:30px;padding:28px 20px 26px;
+    box-shadow:0 34px 90px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    position:relative;overflow:hidden;
+  }
+  .hero-card::after{content:"";position:absolute;inset:-40% -20% auto auto;width:60%;height:90%;
+    background:radial-gradient(closest-side,rgba(212,175,106,.18),transparent);pointer-events:none}
+  #hero3d{height:190px;margin:2px auto 0;transform:translateZ(60px)}
+  #hero3d canvas{display:block;margin:0 auto}
+  .tag{display:inline-block;font-size:12.5px;color:var(--gold);border:1px solid var(--stroke);
+    border-radius:999px;padding:6px 16px;background:rgba(212,175,106,.08);margin:10px 0 4px;transform:translateZ(40px)}
+  h1{font-size:clamp(28px,4.8vw,46px);margin:10px 0 10px;line-height:1.4;transform:translateZ(50px);color:#fff8ec}
+  h1 .grad{background:linear-gradient(90deg,#f3e6c4,var(--gold),#16c79b,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{max-width:660px;margin:0 auto;color:#cfe0d8;font-size:clamp(14.5px,2vw,17px);line-height:2;transform:translateZ(30px)}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px;transform:translateZ(45px)}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;border-radius:14px;
+    padding:13px 26px;font-size:16px;font-weight:700;font-family:inherit;text-decoration:none;
+    transition:transform .15s ease,box-shadow .2s ease}
+  .btn.primary{background:linear-gradient(135deg,var(--emerald2),var(--emerald));color:#fff;
+    box-shadow:0 16px 34px rgba(14,107,82,.5), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn.primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 20px 44px rgba(14,107,82,.6)}
+  .btn.ghost{background:rgba(255,255,255,.06);color:var(--cream);border:1px solid var(--stroke)}
+  .btn.ghost:hover{background:rgba(255,255,255,.12)}
+  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:24px;transform:translateZ(25px)}
+  .stat{min-width:118px;padding:10px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.10);
+    background:rgba(255,255,255,.04)}
+  .stat b{display:block;font-size:20px;color:var(--gold2)}
+  .stat span{font-size:12px;color:#aebfae}
+
+  /* ---------- sections ---------- */
+  h2.sec{color:#fff8ec;font-size:clamp(21px,3vw,27px);margin:38px 0 6px;text-align:center}
+  p.secsub{text-align:center;color:#aebfae;font-size:14px;margin:0 auto 16px;max-width:640px;line-height:1.9}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:430px){.steps{grid-template-columns:1fr}}
+  .step{background:rgba(255,255,255,.045);border:1px solid rgba(212,175,106,.20);border-radius:18px;padding:18px 14px;text-align:center;
+    transition:transform .25s ease,box-shadow .25s ease}
+  .step:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+  .step .num{width:40px;height:40px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--gold),#9a7a3c);color:#171002;font-weight:800;font-size:17px}
+  .step h3{margin:0 0 5px;font-size:15.5px;color:#fff8ec}
+  .step p{margin:0;font-size:12.8px;color:#b9c4b4;line-height:1.9}
+
+  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:760px){.periods{grid-template-columns:1fr 1fr}}
+  .period{perspective:700px}
+  .period-inner{background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    border:1px solid rgba(212,175,106,.22);border-radius:18px;padding:16px 12px;height:100%;
+    transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d}
+  .period:hover .period-inner{transform:rotateX(8deg) rotateY(-8deg) translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.4)}
+  .period .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;
+    background:rgba(212,175,106,.12);border:1px solid var(--stroke);margin-bottom:10px;color:var(--gold)}
+  .period h3{margin:0 0 4px;font-size:15.5px;color:#fff8ec}
+  .period .win{font-size:11.5px;color:var(--gold);margin-bottom:5px;display:block}
+  .period p{margin:0;font-size:12.8px;color:#b9c4b4;line-height:1.9}
+
+  .preview{margin:0 auto;max-width:720px;background:linear-gradient(150deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+    border:1px solid var(--stroke);border-radius:24px;padding:24px;backdrop-filter:blur(10px)}
+  .preview .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .preview .chip{background:#eef4ee;color:var(--emerald);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700}
+  .preview .date{font-size:12.5px;color:#aebfae}
+  .preview blockquote{margin:0;padding:16px 18px;border-right:4px solid var(--gold);border-radius:14px;
+    background:rgba(247,241,227,.06);font-size:17px;line-height:2.1}
+  .preview .meta{margin-top:12px;font-size:12.5px;color:#aebfae;line-height:2}
+  .preview .meta b{color:var(--gold2)}
+
+  .panel{margin-top:36px;border-radius:26px;border:1px solid var(--stroke);
+    background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+    backdrop-filter:blur(12px);box-shadow:0 26px 64px rgba(0,0,0,.42);padding:26px 22px}
+  .panel h2{margin:0 0 6px;color:#fff8ec;font-size:22px;text-align:right}
+  .panel .sub{margin:0 0 18px;color:#b9c4b4;font-size:13.5px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:13.5px;color:#e8e1d2;font-weight:600}
+  .field input,.field select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(212,175,106,.32);
+    background:rgba(4,16,13,.6);color:var(--cream);font-size:14.5px;font-family:inherit;transition:border .2s,box-shadow .2s}
+  .field input:focus,.field select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,106,.18)}
+  .hint{font-size:11.5px;color:#a99f8b}
+  .channels{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
+  .ch{flex:1;min-width:150px;border:1px solid rgba(212,175,106,.30);border-radius:14px;padding:12px 14px;cursor:pointer;
+    background:rgba(4,16,13,.5);transition:.2s;display:flex;gap:10px;align-items:center}
+  .ch:has(input:checked){border-color:#16c79b;background:rgba(18,138,103,.20);box-shadow:0 0 0 2px rgba(22,199,155,.22)}
+  .ch input{accent-color:var(--emerald2)}
+  .ch .badge{font-size:10.5px;background:var(--gold);color:#241a06;padding:2px 8px;border-radius:999px;font-weight:800}
+  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media(max-width:640px){.times{grid-template-columns:repeat(2,1fr)}}
+  .consent{margin:16px 0 4px;font-size:12.5px;line-height:2;color:#cdc4b1;background:rgba(212,175,106,.07);
+    border-right:3px solid var(--gold);border-radius:10px;padding:10px 12px}
+  .submit{margin-top:14px;width:100%;padding:15px;font-size:17px;border-radius:16px;justify-content:center}
+  .loader{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;
+    animation:spin .8s linear infinite}
+  .loading .loader{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .result{display:none;margin-top:16px;padding:16px 18px;border-radius:16px;line-height:2;font-size:14.5px}
+  .result.ok{display:block;background:rgba(18,138,103,.16);border:1px solid rgba(18,138,103,.45);color:#dff5ea}
+  .result.err{display:block;background:rgba(180,60,60,.14);border:1px solid rgba(220,120,120,.4);color:#ffd9d9}
+  .result a{color:var(--gold)}
+  .email-box{display:none}
+  .email-box.show{display:flex}
+
+  .faq{max-width:760px;margin:0 auto}
+  details{background:rgba(255,255,255,.045);border:1px solid rgba(212,175,106,.2);border-radius:14px;margin-bottom:10px;padding:0 16px}
+  summary{cursor:pointer;padding:14px 0;font-weight:700;color:#fff8ec;font-size:15px}
+  details p{margin:0 0 16px;color:#b9c4b4;font-size:13.5px;line-height:2}
+  footer{margin-top:40px;text-align:center;color:#8f8674;font-size:12px;line-height:2}
+  footer .orn{color:var(--gold);letter-spacing:8px;font-size:12px;margin-bottom:6px}
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{transition:none;opacity:1;transform:none}
+    *{animation-duration:.01ms !important}
+  }
 </style>
 </head>
 <body>
-<div class="card">
-  <div class="orn">﴾ ❁ ﴿</div>
-  <h1>الرفيق الإسلامي اليومي</h1>
-  <div class="sub">تذكير يومي بسيط · تعليم تدريجي · مجاني 100% (بلا إعلانات ولا بيع)</div>
-  <span class="badge">تسجيل مجاني في دقيقة</span>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="scene" aria-hidden="true"></div>
 
-  <form id="f" data-endpoint="__ENDPOINT__">
-    <label for="name">الاسم</label>
-    <input type="text" id="name" name="name" placeholder="اسمك (اختياري)" autocomplete="name">
-
-    <div class="row">
-      <div>
-        <label for="country">الدولة / المدينة</label>
-        <input type="text" id="country" name="country" placeholder="مثال: تونس، صفاقس" list="cities">
-        <datalist id="cities">
-          <option value="تونس"><option value="صفاقس"><option value="سوسة"><option value="الجزائر">
-          <option value="الدار البيضاء"><option value="مصر - القاهرة"><option value="الرياض">
-          <option value="دبي"><option value="باريس"><option value="لندن">
-        </datalist>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-card" id="heroCard">
+      <div class="tag">مجاني 100% · بلا إعلانات · بلا بيع · بلا اختلاق</div>
+      <h1>الرفيق الإسلامي <span class="grad">اليومي</span></h1>
+      <p class="lead">
+        تذكير دافئ يصلك حيث أنت، في وقتك أنت: أذكار الصباح والمساء، حديث صحيح بمرجعه ودرجته،
+        قصة آية، ودعاء مأثور — مع رحلة تعلّم هادئة من اليوم الأول.
+      </p>
+      <div id="hero3d" aria-hidden="true"></div>
+      <div class="cta-row">
+        <a class="btn primary" href="#register">ابدأ رحلتك الآن</a>
+        <a class="btn ghost" href="#how">كيف يشتغل؟</a>
       </div>
-      <div>
-        <label for="tz">المنطقة الزمنية (تُكتشف تلقائياً، عدّلها إذا حبيت)</label>
-        <input type="text" id="tz" name="timezone" placeholder="Africa/Tunis">
-        <div class="hint">مثال: Africa/Tunis · Europe/Paris · Asia/Riyadh</div>
+      <div class="stats">
+        <div class="stat"><b><span class="count" data-to="4">0</span></b><span>تذكيرات يومية</span></div>
+        <div class="stat"><b>×<span class="count" data-to="30">0</span></b><span>يوم دورة تعليمية</span></div>
+        <div class="stat"><b><span class="count" data-to="3">0</span></b><span>لغات (عربي/EN/FR)</span></div>
+        <div class="stat"><b>0 zł</b><span>بدون بطاقة بنكية</span></div>
       </div>
     </div>
+  </header>
 
-    <label>قناة التوصيل</label>
-    <div class="channels">
-      <label class="ch"><input type="checkbox" name="channel" value="telegram" checked> تيليجرام</label>
-      <label class="ch"><input type="checkbox" name="channel" value="email"> بريد إلكتروني</label>
+  <h2 class="sec">كيف يعمل؟</h2>
+  <p class="secsub">أربع خطوات بسيطة، وصفر إزعاج: رسائلك تصل في نافذة الفئة الخاصة بها، وتنتهي عند انتهاء النافذة — لا أذكار صباح تُرسل مساءً.</p>
+  <section id="how" class="steps reveal">
+    <div class="step"><div class="num">1</div><h3>سجّل</h3><p>اختر المدينة أو التوقيت والقناة (تيليجرام موصى به) وأوقاتك المفضلة.</p></div>
+    <div class="step"><div class="num">2</div><h3>تأكّد</h3><p>لو اخترت البريد، يصلك رابط تأكيد آمن صالح 24 ساعة.</p></div>
+    <div class="step"><div class="num">3</div><h3>استلم</h3><p>كل يوم: صباح، ظهر، مساء، ليل — حسب توقيتك المحلي، بمحتوى موثّق.</p></div>
+    <div class="step"><div class="num">4</div><h3>تقدّم</h3><p>عدّاد فردي: يوم تسجيلك هو اليوم 1، وتدور الدورة بعد 30 يوماً.</p></div>
+  </section>
+
+  <h2 class="sec">برنامجك اليومي</h2>
+  <p class="secsub">أربع فترات، نوافذ صارمة لكل فئة، ومحتوى متسلسل — لا عشوائي.</p>
+  <section class="periods reveal">
+    <div class="period"><div class="period-inner">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
+      <h3>الصباح</h3><span class="win">05:30 – 07:30</span>
+      <p>أذكار الصباح، آية، سيرة/قصة قصيرة، ودرس عملي.</p>
+    </div></div>
+    <div class="period"><div class="period-inner">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
+      <h3>منتصف النهار</h3><span class="win">11:30 – 13:30</span>
+      <p>حديث صحيح بدرجته، فائدة إسلامية، وتذكير بالصلاة.</p>
+    </div></div>
+    <div class="period"><div class="period-inner">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M21 3v6h-6"/></svg></div>
+      <h3>المساء</h3><span class="win">17:00 – 19:30</span>
+      <p>أذكار المساء، دعاء موثّق بمصدره، وتأمل خفيف.</p>
+    </div></div>
+    <div class="period"><div class="period-inner">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></div>
+      <h3>الليل</h3><span class="win">20:30 – 22:30</span>
+      <p>أذكار النوم، قصة من قصص الأنبياء، وتقويم الغد.</p>
+    </div></div>
+  </section>
+
+  <h2 class="sec">مثال حيّ</h2>
+  <p class="secsub">هكذا تبدو رسالتك النموذجية — نص عربي كاملاً، ثم مصدره ودرجته.</p>
+  <section class="preview reveal">
+    <div class="hd"><span class="chip">🌅 الصباح</span><span class="date" id="todayLine">اليوم · تذكير صباحي</span></div>
+    <blockquote class="amiri" dir="rtl">
+      أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ
+    </blockquote>
+    <div class="meta">
+      <div><b>المصدر:</b> صحيح مسلم / سنن أبي داود / حصن المسلم</div>
+      <div><b>المرجع:</b> صحيح مسلم 2723 · أبو داود 5071 · حصن المسلم 77</div>
+      <div><b>الدرجة:</b> صحيح</div>
     </div>
+  </section>
 
-    <div id="emailBox" style="display:none">
-      <label for="email">الإيميل (نبعثوا رابط تأكيد)</label>
-      <input type="email" id="email" name="email" placeholder="you@example.com">
-    </div>
+  <section id="register" class="panel reveal">
+    <h2>سجّل مجاناً في دقيقة</h2>
+    <p class="sub">اختر القناة والأوقات التي تناسبك — يمكنك تغيير كل شيء لاحقاً أو إلغاء الاشتراك في أي وقت. تيليجرام هو الخيار الموصى به لأنه أسرع وأوسع، والبريد اختياري.</p>
 
-    <label>أوقاتك المفضلة (يمكنك تعديلها لاحقاً)</label>
-    <div class="row">
-      <div><label for="t1" style="font-weight:400">🌅 صباح</label><input type="time" id="t1" name="morning_time" value="06:30"></div>
-      <div><label for="t2" style="font-weight:400">☀️ منتصف النهار</label><input type="time" id="t2" name="midday_time" value="12:30"></div>
-      <div><label for="t3" style="font-weight:400">🌇 مساء</label><input type="time" id="t3" name="evening_time" value="18:30"></div>
-      <div><label for="t4" style="font-weight:400">🌙 ليل</label><input type="time" id="t4" name="night_time" value="21:30"></div>
-    </div>
+    <form id="form" data-endpoint="__ENDPOINT__">
+      <div class="grid">
+        <div class="field">
+          <label for="name">الاسم (اختياري)</label>
+          <input id="name" name="name" type="text" placeholder="اسمك" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="country">الدولة / المدينة</label>
+          <input id="country" name="country" type="text" placeholder="مثال: تونس، صفاقس" list="cities">
+          <datalist id="cities">
+            <option value="تونس"></option><option value="صفاقس"></option><option value="سوسة"></option>
+            <option value="الجزائر"></option><option value="الدار البيضاء"></option><option value="القاهرة"></option>
+            <option value="الرياض"></option><option value="دبي"></option><option value="باريس"></option><option value="لندن"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="tz">المنطقة الزمنية (تُكتشف تلقائياً)</label>
+          <input id="tz" name="timezone" type="text" placeholder="Africa/Tunis">
+          <span class="hint">مثال: Africa/Tunis · Europe/Paris · Asia/Riyadh</span>
+        </div>
+        <div class="field">
+          <label>قناة التوصيل</label>
+          <div class="channels">
+            <label class="ch"><input type="checkbox" name="channel" value="telegram" checked>
+              <span>Telegram</span><span class="badge">موصى به</span></label>
+            <label class="ch"><input type="checkbox" name="channel" value="email">
+              <span>البريد الإلكتروني</span></label>
+          </div>
+          <span class="hint">تيليجرام أسرع وأوسع؛ البريد اختياري (حد يومي ~500 رسالة).</span>
+        </div>
+        <div class="field email-box" id="emailBox">
+          <label for="email">الإيميل (لتأكيد الاشتراك)</label>
+          <input id="email" name="email" type="email" placeholder="you@example.com">
+        </div>
+      </div>
 
-    <div class="consent">
-      بإدخالك إيميلك، توافق على استلام رسالة تذكير يومية. يمكنك إلغاء الاشتراك في أي وقت.
-      <br>الخدمة مجانية بالكامل: بلا بيع، بلا إعلانات، بلا تتبّع، وبياناتك محدودة (الاسم اختياري، المدينة، التوقيت، الإيميل/معرّف تيليجرام).
-    </div>
+      <div style="margin-top:16px">
+        <label style="font-size:13.5px;color:#e8e1d2;font-weight:600">أوقاتك المفضلة</label>
+        <div class="times">
+          <div class="field"><label for="t1">صبح</label><input id="t1" name="morning_time" type="time" value="06:30"></div>
+          <div class="field"><label for="t2">ظهر</label><input id="t2" name="midday_time" type="time" value="12:30"></div>
+          <div class="field"><label for="t3">مساء</label><input id="t3" name="evening_time" type="time" value="18:30"></div>
+          <div class="field"><label for="t4">ليل</label><input id="t4" name="night_time" type="time" value="21:30"></div>
+        </div>
+      </div>
 
-    <div class="divider"></div>
-    <button type="submit" id="btn">سجّلني الآن</button>
-  </form>
+      <div class="consent">
+        بإدخالك إيميلك، توافق على استلام رسالة تذكير يومية. يمكنك إلغاء الاشتراك في أي وقت.
+        نية خالصة: لا بيع، لا إعلانات، لا تتبّع، وبيانات محدودة (الاسم اختياري، المدينة، التوقيت، الإيميل/معرّف تيليجرام).
+      </div>
 
-  <div id="result" class="result"></div>
-  <div class="foot">نية خالصة · لا فتاوى ولا ادعاءات دينية غير متحققة · لأي مسألة شرعية ارجع لعالم مختص</div>
+      <button class="btn primary submit" id="btn" type="submit">
+        <span id="btnText">ابدأ رحلتك الآن</span><span class="loader" aria-hidden="true"></span>
+      </button>
+    </form>
+    <div id="result" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <h2 class="sec">أسئلة شائعة</h2>
+  <section class="faq reveal">
+    <details><summary>هل الرسائل ستصل في الليل بغير وقتي؟</summary>
+      <p>لا. كل فئة لها نافذة صارمة (صباح 05:30–07:30، ظهر 11:30–13:30، مساء 17:00–19:30، ليل 20:30–22:30). إذا تأخرت رسالة عن نافذتها تصبح منتهية ولا تُرسل أبداً — فلا يصلك ذكر الصباح مساءً.</p>
+    </details>
+    <details><summary>من أين تأتي النصوص؟</summary>
+      <p>من مصادر معتمدة فقط: القرآن الكريم، صحيح البخاري ومسلم، حصن المسلم، الرياض الصالحين، والسنن — دائماً مع المصدر والمرجع ودرجة الحديث عند الحاجة. لا نولّد آيات أو أحاديث، ولا فتاوى.</p>
+    </details>
+    <details><summary>لماذا تيليجرام مفضّل على البريد؟</summary>
+      <p>تيليجرام أسرع وأوسع ولا يوجد فيه حد يومي منخفض. البريد متاح اختيارياً لكن حد Gmail/SMTP التقريبي ~500 رسالة يومياً، وقد يتأخر.</p>
+    </details>
+    <details><summary>كيف أوقف الاشتراك؟</summary>
+      <p>من البوت: Pause أو Unsubscribe، أو من رابط الإلغاء في رسائل البريد. يمكنك أيضاً إيقاف فئة واحدة (الصباح فقط مثلاً) من إعدادات البوت.</p>
+    </details>
+    <details><summary>ماذا لو امتلأت الخدمة؟</summary>
+      <p>نحمي الخادم المجاني بحدٍّ أقصى للمستخدمين. إذا امتلأ، سترى رسالة واضحة: «عذراً، الخدمة ممتلئة حالياً. تابع صفحتنا لفتح أماكن جديدة قريباً إن شاء الله.»</p>
+    </details>
+  </section>
+
+  <footer>
+    <div class="orn">❁ ❁ ❁</div>
+    الرفيق الإسلامي اليومي · خدمة مجانية خالصة (نية خالصة، بلا ربح)<br>
+    لا يقدم فتاوى ولا ادعاءات دينية غير متحققة · لأي مسألة شرعية ارجع لعالم مختص
+  </footer>
 </div>
 
 <script>
-  const tzInput = document.getElementById('tz');
+(function(){
+  "use strict";
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ===== 2D starfield fallback / ambience ===== */
+  const sc = document.getElementById('stars'), sctx = sc.getContext('2d');
+  let stars = [], W = 0, H = 0;
+  function resizeStars(){
+    W = sc.width = innerWidth; H = sc.height = innerHeight;
+    const n = Math.min(120, Math.floor(W * H / 16000));
+    stars = Array.from({length: n}, () => ({
+      x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.3 + .3,
+      a: Math.random()*.55 + .2, sp: Math.random()*.6 + .1, ph: Math.random()*6.28
+    }));
+  }
+  let tick = 0;
+  function drawStars(){
+    if (!document.hidden){
+      sctx.clearRect(0,0,W,H); tick += .016;
+      for (const s of stars){
+        const tw = s.a * (.65 + .35*Math.sin(tick*s.sp*3 + s.ph));
+        sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, 6.283);
+        sctx.fillStyle = 'rgba(243,230,196,' + tw.toFixed(3) + ')'; sctx.fill();
+      }
+    }
+    requestAnimationFrame(drawStars);
+  }
+  resizeStars(); addEventListener('resize', resizeStars);
+  if (!reduceMotion) drawStars(); else { sctx.clearRect(0,0,W,H); }
+
+  /* ===== Three.js hero (golden crescent + rotating geometry) ===== */
+  const host = document.getElementById('hero3d');
+  function init3D(){
+    if (!window.THREE || !host) return false;
+    try{
+      const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
+      renderer.setSize(host.clientWidth || 460, 190);
+      host.appendChild(renderer.domElement);
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, (host.clientWidth||460)/190, .1, 100);
+      camera.position.set(0, 0, 7);
+
+      const gold = new THREE.MeshStandardMaterial({color:0xd4af6a, metalness:.85, roughness:.22});
+      const emerald = new THREE.MeshStandardMaterial({color:0x0e6b52, metalness:.5, roughness:.35,
+        transparent:true, opacity:.92});
+
+      // Crescent: outer circle minus offset inner circle, extruded.
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, 1.15, 0, Math.PI*2, false);
+      const hole = new THREE.Path();
+      hole.absarc(0.42, 0.18, 0.95, 0, Math.PI*2, true);
+      shape.holes.push(hole);
+      const crescent = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(shape, {depth:.22, bevelEnabled:true, bevelThickness:.04, bevelSize:.04, bevelSegments:2, curveSegments:64}),
+        gold);
+      crescent.position.set(-0.7, 0, 0);
+      scene.add(crescent);
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, .045, 12, 90), gold);
+      ring.rotation.x = Math.PI/2.4;
+      scene.add(ring);
+
+      const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(.62, 0),
+        new THREE.MeshStandardMaterial({color:0x14916f, metalness:.4, roughness:.3, flatShading:true}));
+      ico.position.set(1.55, -0.45, -0.4);
+      scene.add(ico);
+
+      // star particles
+      const pGeo = new THREE.BufferGeometry();
+      const N = 260, pos = new Float32Array(N*3);
+      for (let i=0;i<N;i++){
+        pos[i*3]   = (Math.random()-.5)*11;
+        pos[i*3+1] = (Math.random()-.5)*4.5;
+        pos[i*3+2] = (Math.random()-.5)*4-1;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const points = new THREE.Points(pGeo, new THREE.PointsMaterial({
+        color:0xf3e6c4, size:.045, transparent:true, opacity:.85, depthWrite:false}));
+      scene.add(points);
+
+      scene.add(new THREE.AmbientLight(0xfff2d0, .55));
+      const key = new THREE.PointLight(0xffd98a, 1.6, 30); key.position.set(4,3,5); scene.add(key);
+      const rim = new THREE.PointLight(0x16c79b, 1.1, 30); rim.position.set(-5,-2,3); scene.add(rim);
+
+      let mx = 0, my = 0;
+      addEventListener('pointermove', (e) => {
+        if (innerWidth < 760 || reduceMotion) return;
+        mx = (e.clientX / innerWidth - .5) * 2;
+        my = (e.clientY / innerHeight - .5) * 2;
+      });
+
+      let raf = 0;
+      function animate(){
+        raf = requestAnimationFrame(animate);
+        if (document.hidden) return;
+        const t = performance.now() * .0004;
+        if (!reduceMotion){
+          crescent.rotation.y = t * .6;
+          crescent.position.y = Math.sin(t*1.4) * .08;
+          ring.rotation.z = t * .25; ring.rotation.y = t * .18;
+          ico.rotation.x = t * .5; ico.rotation.y = t * .7;
+          ico.position.y = -0.45 + Math.sin(t*1.8 + 1) * .09;
+          points.rotation.y = t * .04;
+        }
+        camera.position.x += ((mx * .9) - camera.position.x) * .04;
+        camera.position.y += ((-my * .55) - camera.position.y) * .04;
+        camera.lookAt(0,0,0);
+        renderer.render(scene, camera);
+      }
+      animate();
+      addEventListener('resize', () => {
+        const w = host.clientWidth || 460;
+        camera.aspect = w / 190; camera.updateProjectionMatrix();
+        renderer.setSize(w, 190);
+      });
+      return true;
+    }catch(e){ return false; }
+  }
+  const webglOk = init3D();
+  if (!webglOk && host){
+    host.innerHTML = '<div style="font-size:64px;line-height:190px" aria-hidden="true">☪</div>';
+  }
+
+  /* ===== hero tilt ===== */
+  const hero = document.getElementById('heroCard');
+  const heroWrap = document.querySelector('.hero');
+  if (!reduceMotion && innerWidth >= 760){
+    heroWrap.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width/2) / r.width;
+      const dy = (e.clientY - r.top - r.height/2) / r.height;
+      hero.style.transform = 'rotateX(' + (-dy*3.2).toFixed(2) + 'deg) rotateY(' + (dx*4.2).toFixed(2) + 'deg)';
+    });
+    heroWrap.addEventListener('pointerleave', () => hero.style.transform = 'rotateX(0deg) rotateY(0deg)');
+  }
+
+  /* ===== reveal on scroll ===== */
+  const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
+    es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
+  }, {threshold:.12}) : null;
+  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
+
+  /* ===== animated counters ===== */
+  const cio = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
+    es.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target; cio.unobserve(el);
+      const to = Number(el.dataset.to || 0), t0 = performance.now();
+      (function step(t){
+        const p = Math.min(1, (t - t0) / 1100);
+        el.textContent = Math.round(to * (1 - Math.pow(1-p, 3)));
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    });
+  }, {threshold:.4}) : null;
+  document.querySelectorAll('.count').forEach(el => cio ? cio.observe(el) : el.textContent = el.dataset.to);
+
+  /* ===== today line (Gregorian, locale ar) ===== */
   try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (tz) tzInput.value = tz;
-  } catch (e) { tzInput.value = 'Africa/Tunis'; }
+    document.getElementById('todayLine').textContent =
+      new Intl.DateTimeFormat('ar', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date());
+  } catch(e){}
 
+  /* ===== form ===== */
+  const tzInput = document.getElementById('tz');
+  function detectTz(){
+    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Tunis'; }
+    catch(e){ return 'Africa/Tunis'; }
+  }
+  tzInput.value = detectTz();
+
+  const emailChk = document.querySelector('input[name=channel][value=email]');
   const emailBox = document.getElementById('emailBox');
-  const emailCheck = document.querySelector('input[name=channel][value=email]');
-  function syncEmail() { emailBox.style.display = emailCheck.checked ? 'block' : 'none'; }
-  emailCheck.addEventListener('change', syncEmail);
+  function syncEmail(){ emailBox.classList.toggle('show', emailChk.checked); }
+  emailChk.addEventListener('change', syncEmail);
 
-  const form = document.getElementById('f');
+  const form = document.getElementById('form');
   const result = document.getElementById('result');
   const btn = document.getElementById('btn');
+  const btnText = document.getElementById('btnText');
+  const DEFAULT_ENDPOINT = 'https://islamic-companion-repo.onrender.com/webhook/companion/register';
+  function show(kind, html){ result.className = 'result ' + kind; result.innerHTML = html; }
 
   form.addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const endpoint = form.dataset.endpoint;
+    const endpoint = (form.dataset.endpoint && form.dataset.endpoint !== '__ENDPOINT__') ? form.dataset.endpoint : DEFAULT_ENDPOINT;
     const fd = new FormData(form);
     const channels = fd.getAll('channel');
     const payload = {
-      name: (fd.get('name') || '').toString().trim(),
-      country: (fd.get('country') || '').toString().trim(),
-      timezone: (fd.get('timezone') || 'Africa/Tunis').toString().trim(),
+      name: (fd.get('name')||'').toString().trim(),
+      country: (fd.get('country')||'').toString().trim(),
+      timezone: (fd.get('timezone')||'Africa/Tunis').toString().trim(),
       channels,
-      email: (fd.get('email') || '').toString().trim(),
-      morning_time: fd.get('morning_time'),
-      midday_time: fd.get('midday_time'),
-      evening_time: fd.get('evening_time'),
-      night_time: fd.get('night_time')
+      email: (fd.get('email')||'').toString().trim(),
+      morning_time: fd.get('morning_time'), midday_time: fd.get('midday_time'),
+      evening_time: fd.get('evening_time'), night_time: fd.get('night_time')
     };
-    if (!channels.length) return show('err', 'اختار قناة وحدة على الأقل (تيليجرام أو إيميل).');
-    if (channels.includes('email') && !payload.email.includes('@')) return show('err', 'دخل إيميل صحيح باش نبعثولك رابط التأكيد.');
-    btn.disabled = true; btn.textContent = 'جاري التسجيل...';
-    try {
-      const r = await fetch(endpoint, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+    if (!channels.length) return show('err', 'اختر قناة واحدة على الأقل (تيليجرام أو البريد).');
+    if (channels.includes('email') && !payload.email.includes('@')) return show('err', 'أدخل إيميلاً صحيحاً لتفعيل البريد.');
+    btn.disabled = true; btn.classList.add('loading'); btnText.textContent = 'جاري التسجيل';
+    try{
+      const r = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
-      let msg = 'تم التسجيل ✅ ';
-      if (j.telegram_link) msg += '<br>ربط تيليجرام: <a href="' + j.telegram_link + '" target="_blank" rel="noopener">اضغط هنا وابدأ المحادثة</a>';
-      if (channels.includes('email')) msg += '<br>بعثنالك إيميل التأكيد — اضغط على الرابط باش تبدأ.';
-      msg += '<br>برنامجك يبدا من اليوم 1 في أول يوم.';
+      let msg = 'تم التسجيل بنجاح ✅ — برنامجك يبدأ من اليوم 1.';
+      if (j.telegram_link) msg += '<br>اربط تيليجرام: <a href="' + j.telegram_link + '" target="_blank" rel="noopener"><b>اضغط هنا وابدأ المحادثة</b></a>';
+      if (j.email_pending) msg += '<br>بعثنالك إيميل تأكيد — اضغط على الرابط لتفعيل البريد.';
       show('ok', msg);
-      form.reset(); syncEmail();
-    } catch (e) {
-      show('err', 'صار خطأ: ' + e.message + ' — عاود المحاولة من فضلك.');
-    } finally {
-      btn.disabled = false; btn.textContent = 'سجّلني الآن';
+      form.reset(); tzInput.value = detectTz(); syncEmail();
+    }catch(e){
+      show('err', 'حدث خطأ: ' + e.message + ' — حاول مرة أخرى لاحقاً.');
+    }finally{
+      btn.disabled = false; btn.classList.remove('loading'); btnText.textContent = 'ابدأ رحلتك الآن';
     }
   });
-
-  function show(kind, html) { result.className = 'result ' + kind; result.innerHTML = html; }
+})();
 </script>
 </body>
 </html>

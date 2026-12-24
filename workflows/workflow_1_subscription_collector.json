@@ -336,7 +336,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*)::int AS c FROM users WHERE status='active';",
+        "query": "SELECT count(*)::int AS c, COALESCE((SELECT value::int FROM app_settings WHERE key='max_users'),200) AS max_users;",
         "options": {}
       },
       "id": "q1count",
@@ -365,7 +365,7 @@
           "conditions": [
             {
               "id": "c",
-              "leftValue": "={{ $json.c < Number($env.MAX_USERS || 200) }}",
+              "leftValue": "={{ $json.c < $json.max_users }}",
               "rightValue": true,
               "operator": {
                 "type": "boolean",

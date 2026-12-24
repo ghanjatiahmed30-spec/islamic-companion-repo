@@ -25,7 +25,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT count(*) AS total, count(*) FILTER (WHERE created_at::date=CURRENT_DATE) AS new_today, count(*) FILTER (WHERE status='paused') AS paused, count(*) FILTER (WHERE status='unsubscribed') AS unsubscribed FROM users;",
+        "query": "SELECT (SELECT COALESCE(value::int,200) FROM app_settings WHERE key='max_users') AS max_users, count(*) AS total, count(*) FILTER (WHERE created_at::date=CURRENT_DATE) AS new_today, count(*) FILTER (WHERE status='paused') AS paused, count(*) FILTER (WHERE status='unsubscribed') AS unsubscribed FROM users",
         "options": {}
       },
       "id": "q5u",
@@ -66,7 +66,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const u=$('User Counts').first().json, d=$('Delivery Counts').first().json, q=$('Queue Counts').first().json;\nconst maxUsers = Number($env.MAX_USERS || 200);\nconst pct = maxUsers > 0 ? Math.round((Number(u.total)/maxUsers)*100) : 0;\nconst warn = pct >= 80 ? `\\n⚠️ تحذير: بلغت ${pct}% من الحد الأقصى للمستخدمين (${maxUsers}).` : '';\nconst body=`Daily Islamic Companion Report (${new Date().toISOString().slice(0,10)})\nUsers total: ${u.total} / ${maxUsers} (${pct}%) | New today: ${u.new_today} | Paused: ${u.paused} | Unsubscribed: ${u.unsubscribed}\nQueue: pending=${q.pending} sent=${q.sent} failed=${q.failed}\nDeliveries sent today: ${d.sent_today} | Failed: ${d.failed_today}\n${warn}\n(Administrative only. No promotional user emails.)`;\nreturn [{json:{subject:'[Islamic Companion] Daily Report', body}}];"
+        "jsCode": "const u=$('User Counts').first().json, d=$('Delivery Counts').first().json, q=$('Queue Counts').first().json;\nconst maxUsers = Number(u.max_users || 800);\nconst pct = maxUsers > 0 ? Math.round((Number(u.total)/maxUsers)*100) : 0;\nconst warn = pct >= 80 ? `\\n⚠️ تحذير: بلغت ${pct}% من الحد الأقصى للمستخدمين (${maxUsers}).` : '';\nconst body=`Daily Islamic Companion Report (${new Date().toISOString().slice(0,10)})\nUsers total: ${u.total} / ${maxUsers} (${pct}%) | New today: ${u.new_today} | Paused: ${u.paused} | Unsubscribed: ${u.unsubscribed}\nQueue: pending=${q.pending} sent=${q.sent} failed=${q.failed}\nDeliveries sent today: ${d.sent_today} | Failed: ${d.failed_today}\n${warn}\n(Administrative only. No promotional user emails.)`;\nreturn [{json:{subject:'[Islamic Companion] Daily Report', body}}];"
       },
       "id": "b5",
       "name": "Build Admin Report",
@@ -191,7 +191,7 @@
       "main": [
         [
           {
-            "node": "Send Admin Gmail",
+            "node": "Gmail Admin Notify",
             "type": "main",
             "index": 0
           }
