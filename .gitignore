@@ -11,3 +11,5 @@ node_modules/
 backups/
 pdf-test/
 public-release.zip
+__pycache__/
+*.pyc
