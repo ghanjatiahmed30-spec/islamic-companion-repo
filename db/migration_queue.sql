@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS message_queue (
   error TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   sent_at TIMESTAMPTZ,
-  CONSTRAINT message_queue_unique UNIQUE (user_id, category, day_index)
+  CONSTRAINT message_queue_unique UNIQUE (user_id, channel, category, day_index)
 );
 
 CREATE INDEX IF NOT EXISTS idx_message_queue_status_sched ON message_queue(status, scheduled_at);

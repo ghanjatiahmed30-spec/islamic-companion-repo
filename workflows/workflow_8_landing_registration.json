@@ -64,14 +64,14 @@
     },
     {
       "parameters": {
-        "jsCode": "// Basic per-IP rate limit (in-memory, 10 registrations/min/IP).\nconst _hdrs = $input.first().json.headers || {};\nconst _ip = String(_hdrs['x-forwarded-for'] || _hdrs['x-real-ip'] || 'unknown').split(',')[0].trim();\nglobalThis.__regRate = globalThis.__regRate || {};\nconst _now = Date.now();\nconst _hits = (globalThis.__regRate[_ip] || []).filter(t => _now - t < 60000);\nif (_hits.length >= 10) return [{ json: { ok:false, errors:['RATE_LIMITED'] } }];\n_hits.push(_now); globalThis.__regRate[_ip] = _hits;\nconst b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst channels = Array.isArray(b.channels) ? b.channels.filter(c => ['telegram','email'].includes(c)) : [];\nlet tz = String(b.timezone || 'Africa/Tunis').trim();\ntry { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'Africa/Tunis'; }\nconst times = {\n  morning: String(b.morning_time || '06:30'),\n  midday: String(b.midday_time || '12:30'),\n  evening: String(b.evening_time || '18:30'),\n  night: String(b.night_time || '21:30')\n};\nconst okTime = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s);\nfor (const k of Object.keys(times)) if (!okTime(times[k])) times[k] = '06:30';\nconst errors = [];\nif (!channels.length) errors.push('no_channel');\nif (channels.includes('email') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('bad_email');\nreturn [{ json: {\n  ok: errors.length === 0, errors, name: String(b.name || '').trim().slice(0,80), country: String(b.country || '').trim().slice(0,80),\n  timezone: tz, channels, email: channels.includes('email') ? email : '', times,\n} }];"
+        "jsCode": "// Validate & normalize the registration payload (runs only after the DB-backed rate limit passed).\nconst _in = $('Webhook POST Register').first().json || {};\nconst _hdrs = _in.headers || {};\nconst _raw = _in.body;\nconst _len = Number(_hdrs['content-length'] || 0) || (typeof _raw === 'string' ? _raw.length : 0) || JSON.stringify(_raw || {}).length;\nif (_len > 8192) return [{ json: { ok: false, errors: ['too_large'] } }];\nconst b = (_raw && typeof _raw === 'object' && !Array.isArray(_raw)) ? _raw : {};\nconst email = String(b.email || '').trim().toLowerCase().slice(0, 254);\nconst channels = Array.from(new Set((Array.isArray(b.channels) ? b.channels : []).filter(c => ['telegram', 'email'].includes(c))));\nlet tz = String(b.timezone || 'Africa/Tunis').trim().slice(0, 64);\ntry { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'Africa/Tunis'; }\nconst times = {\n  morning: String(b.morning_time || '06:30'),\n  midday: String(b.midday_time || '12:30'),\n  evening: String(b.evening_time || '18:30'),\n  night: String(b.night_time || '21:30')\n};\nconst okTime = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s);\nfor (const k of Object.keys(times)) if (!okTime(times[k])) times[k] = '06:30';\nconst errors = [];\nif (!channels.length) errors.push('no_channel');\nif (channels.includes('email') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('bad_email');\nreturn [{ json: {\n  ok: errors.length === 0, errors, name: String(b.name || '').trim().slice(0, 80), country: String(b.country || '').trim().slice(0, 80),\n  timezone: tz, channels, email: channels.includes('email') ? email : '', times,\n} }];"
       },
       "id": "code_reg",
       "name": "Validate Registration",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        220,
+        880,
         300
       ]
     },
@@ -103,7 +103,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        440,
+        1100,
         300
       ]
     },
@@ -128,14 +128,14 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        660,
+        1320,
         420
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO users (email, first_name, preferred_language, country, timezone, consent_at, start_date, telegram_link_token)\nVALUES (NULLIF($1,''), NULLIF($2,''), 'ar', NULLIF($3,''), $4, now(), CURRENT_DATE, translate(gen_random_uuid()::text,'-','') || translate(gen_random_uuid()::text,'-',''))\nON CONFLICT (email) DO UPDATE SET\n  first_name = COALESCE(NULLIF(EXCLUDED.first_name,''), users.first_name),\n  country = COALESCE(NULLIF(EXCLUDED.country,''), users.country),\n  timezone = EXCLUDED.timezone,\n  telegram_link_token = COALESCE(users.telegram_link_token, EXCLUDED.telegram_link_token),\n  consent_at = COALESCE(users.consent_at, now()), updated_at = now()\nRETURNING id, email, start_date, telegram_link_token;",
+        "query": "INSERT INTO users (email, first_name, preferred_language, country, timezone, consent_at, start_date, telegram_link_token)\nVALUES (NULLIF($1,''), NULLIF($2,''), 'ar', NULLIF($3,''), $4, now(), (now() AT TIME ZONE $4)::date, translate(gen_random_uuid()::text,'-','') || translate(gen_random_uuid()::text,'-',''))\nON CONFLICT (email) DO UPDATE SET\n  first_name = COALESCE(NULLIF(EXCLUDED.first_name,''), users.first_name),\n  country = COALESCE(NULLIF(EXCLUDED.country,''), users.country),\n  timezone = EXCLUDED.timezone,\n  telegram_link_token = COALESCE(users.telegram_link_token, EXCLUDED.telegram_link_token),\n  consent_at = COALESCE(users.consent_at, now()), updated_at = now()\nRETURNING id, email, start_date, telegram_link_token;",
         "options": {
           "queryReplacement": "={{ [$('Validate Registration').item.json.email, $('Validate Registration').item.json.name, $('Validate Registration').item.json.country, $('Validate Registration').item.json.timezone] }}"
         }
@@ -145,7 +145,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        660,
+        1320,
         300
       ],
       "credentials": {
@@ -168,7 +168,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        880,
+        1540,
         300
       ],
       "credentials": {
@@ -191,7 +191,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1100,
+        1760,
         300
       ],
       "credentials": {
@@ -229,7 +229,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        1320,
+        1980,
         300
       ]
     },
@@ -246,7 +246,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        1540,
+        2200,
         260
       ],
       "credentials": {
@@ -270,7 +270,7 @@
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
       "position": [
-        1760,
+        2420,
         260
       ],
       "credentials": {
@@ -290,7 +290,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1980,
+        2640,
         300
       ]
     },
@@ -314,14 +314,14 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        2200,
+        2860,
         300
       ]
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT (SELECT count(*)::int FROM users WHERE status='active') AS c, COALESCE((SELECT value::int FROM app_settings WHERE key='max_users'),200) AS max_users;",
+        "query": "SELECT (SELECT count(*)::int FROM users WHERE status='active') AS c, COALESCE((SELECT value::int FROM app_settings WHERE key='max_users'),800) AS max_users;",
         "options": {}
       },
       "id": "q8count",
@@ -329,7 +329,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        640,
+        1300,
         260
       ],
       "credentials": {
@@ -367,14 +367,14 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        860,
+        1520,
         260
       ]
     },
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={{ JSON.stringify({ ok:false, message:'عذراً، الخدمة ممتلئة حالياً. تابع صفحتنا لفتح أماكن جديدة قريباً إن شاء الله.' }) }}",
+        "responseBody": "={{ JSON.stringify({ ok:false, message:'عذراً، اكتمل العدد حالياً (' + ($json.max_users ?? 800) + '/' + ($json.max_users ?? 800) + '). سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.', full:true, current: Number($json.c || 0), max: Number($json.max_users ?? 800), remaining: 0 }) }}",
         "options": {
           "responseCode": 409,
           "responseHeaders": {
@@ -382,6 +382,10 @@
               {
                 "name": "Content-Type",
                 "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
               }
             ]
           }
@@ -392,7 +396,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        1080,
+        1740,
         400
       ]
     },
@@ -426,7 +430,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        220,
+        880,
         560
       ],
       "credentials": {
@@ -447,7 +451,7 @@
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.9,
       "position": [
-        440,
+        1100,
         560
       ],
       "credentials": {
@@ -466,7 +470,7 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        660,
+        1320,
         560
       ]
     },
@@ -494,9 +498,203 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.1,
       "position": [
-        880,
+        1540,
         560
       ]
+    },
+    {
+      "id": "if8capok",
+      "name": "Capacity Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        560
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "resp_cap_429",
+      "name": "Respond Capacity Rate Limited",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        680
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:false, error:'RATE_LIMITED', message:'محاولات كثيرة، أعد المحاولة بعد دقيقة.' }) }}",
+        "options": {
+          "responseCode": 429,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "code_reg_ip",
+      "name": "Extract Register IP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "// Resolve the real client IP: Cloudflare / Render edge headers first, then the first XFF hop.\nconst h = ($input.first().json || {}).headers || {};\nconst first = v => String(v || '').split(',')[0].trim();\nconst ip = (first(h['cf-connecting-ip']) || first(h['true-client-ip']) || first(h['x-forwarded-for']) || String(h['x-real-ip'] || '').trim() || 'unknown').slice(0, 64);\nreturn [{ json: { ip } }];"
+      }
+    },
+    {
+      "id": "pg_reg_rl",
+      "name": "Check Register Rate Limit",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        300
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ('reg:' || $1, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n)\nSELECT (hits <= 10) AS allowed FROM up;",
+        "options": {
+          "queryReplacement": "={{ [$json.ip] }}"
+        }
+      }
+    },
+    {
+      "id": "if_reg_rl",
+      "name": "Registration Rate OK?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "c",
+              "leftValue": "={{ $json.allowed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "resp_reg_429",
+      "name": "Respond Register Rate Limited",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok:false, message:'محاولات كثيرة من نفس الجهاز، انتظر دقيقة ثم حاول مجدداً.', errors:['RATE_LIMITED'] }) }}",
+        "options": {
+          "responseCode": 429,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "no-store"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "code_cap_ip",
+      "name": "Extract Capacity IP",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        560
+      ],
+      "parameters": {
+        "jsCode": "// Resolve the real client IP: Cloudflare / Render edge headers first, then the first XFF hop.\nconst h = ($input.first().json || {}).headers || {};\nconst first = v => String(v || '').split(',')[0].trim();\nconst ip = (first(h['cf-connecting-ip']) || first(h['true-client-ip']) || first(h['x-forwarded-for']) || String(h['x-real-ip'] || '').trim() || 'unknown').slice(0, 64);\nreturn [{ json: { ip } }];"
+      }
+    },
+    {
+      "id": "pg_cap_rl",
+      "name": "Check Capacity Rate Limit",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH prune AS (\n  DELETE FROM rate_limits WHERE window_start < now() - interval '1 day'\n), up AS (\n  INSERT INTO rate_limits AS rl (rate_key, window_start, hits)\n  VALUES ('cap:' || $1, now(), 1)\n  ON CONFLICT (rate_key) DO UPDATE SET\n    hits = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN 1 ELSE rl.hits + 1 END,\n    window_start = CASE WHEN rl.window_start < now() - interval '60 seconds' THEN now() ELSE rl.window_start END\n  RETURNING hits\n)\nSELECT (hits <= 30) AS allowed FROM up;",
+        "options": {
+          "queryReplacement": "={{ [$json.ip] }}"
+        }
+      }
     }
   ],
   "connections": {
@@ -515,7 +713,7 @@
       "main": [
         [
           {
-            "node": "Validate Registration",
+            "node": "Extract Register IP",
             "type": "main",
             "index": 0
           }
@@ -668,7 +866,7 @@
       "main": [
         [
           {
-            "node": "Count Active Users (Capacity)",
+            "node": "Extract Capacity IP",
             "type": "main",
             "index": 0
           }
@@ -702,6 +900,86 @@
         [
           {
             "node": "Respond Capacity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Capacity Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Count Active Users (Capacity)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Capacity Rate Limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Register IP": {
+      "main": [
+        [
+          {
+            "node": "Check Register Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Register Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "Registration Rate OK?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registration Rate OK?": {
+      "main": [
+        [
+          {
+            "node": "Validate Registration",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Register Rate Limited",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Capacity IP": {
+      "main": [
+        [
+          {
+            "node": "Check Capacity Rate Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Capacity Rate Limit": {
+      "main": [
+        [
+          {
+            "node": "Capacity Allowed?",
             "type": "main",
             "index": 0
           }

@@ -28,5 +28,5 @@ jobs:
       - name: Run queue producer
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
-          DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'true' }}
         run: python worker/producer.py

@@ -159,7 +159,7 @@ def main():
             "WITH ins AS ("
             " INSERT INTO message_queue (user_id, channel, category, day_index, content_id, message, scheduled_at, window_end, status)"
             " SELECT * FROM unnest(%s::uuid[], %s::text[], %s::text[], %s::int[], %s::text[], %s::text[], %s::timestamptz[], %s::timestamptz[], %s::text[])"
-            " ON CONFLICT (user_id, category, day_index) DO NOTHING"
+            " ON CONFLICT (user_id, channel, category, day_index) DO NOTHING"
             " RETURNING user_id, channel, category, day_index, content_id"
             ") "
             "INSERT INTO delivery_log (user_id, channel, category, content_id, day_index, status) "

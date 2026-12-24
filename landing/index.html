@@ -3,611 +3,1450 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>الرفيق الإسلامي اليومي — رحلتك اليومية مع الذكر والعلم</title>
-<meta name="description" content="خدمة مجانية للتذكير اليومي وتعلّم الإسلام تدريجياً — أذكار، أحاديث موثّقة، قصص الأنبياء والسيرة. بلا إعلانات ولا اختلاق.">
+<title>الرفيق الإسلامي اليومي — رفيقٌ يوميٌّ يعيد إلى يومك نوره وسكينته</title>
+<meta name="description" content="تذكيرات يومية مختارة بعناية: أذكار الصباح والمساء، حديث صحيح بدرجته، دعاء موثّق وقصص قصيرة — برنامج مجاني 30 يوماً على تيليجرام أو البريد.">
+<meta name="theme-color" content="#F8F4EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E5A46'/%3E%3Cpath d='M42 14a20 20 0 1 0 0 36 16 16 0 0 1 0-36z' fill='%23E3C789'/%3E%3Cpath d='M46 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z' fill='%23E3C789'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   :root{
-    --emerald:#0e6b52; --emerald2:#14916f; --emerald-dark:#0a4a38;
-    --gold:#b78e42; --gold2:#d4af6a; --cream:#fbf7ee; --paper:#fffdf7;
-    --ink:#17352a; --muted:#5c6f66; --stroke:rgba(183,142,66,.28);
-    --shadow:0 24px 60px rgba(23,53,42,.12);
+    --bg:#F8F4EA; --bg-soft:#FBF8F1; --card:#FFFFFF;
+    --ink:#10352B; --ink-soft:#2D5347; --muted:#5E7369;
+    --emerald:#0E5A46; --emerald-deep:#0A3E33; --emerald-darkest:#06291F;
+    --emerald-bright:#1B8A6B; --mint:#E4F3EC;
+    --gold:#C0994E; --gold-light:#E3C789; --gold-pale:#F5EAD2;
+    --line:rgba(14,90,70,.10); --gold-line:rgba(192,153,78,.32);
+    --shadow-sm:0 2px 12px rgba(16,53,43,.06);
+    --shadow-md:0 18px 44px -18px rgba(10,62,51,.28);
+    --shadow-lg:0 40px 90px -36px rgba(6,42,35,.5);
+    --font-body:"Tajawal","Segoe UI",Tahoma,sans-serif;
+    --font-display:"Reem Kufi","Tajawal",sans-serif;
+    --font-quran:"Amiri","Traditional Arabic",serif;
+    --container:1160px; --nav-h:72px;
   }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth; scroll-padding-top:88px; -webkit-text-size-adjust:100%}
   body{
-    font-family:"Tajawal","Segoe UI",Tahoma,sans-serif; color:var(--ink);
+    margin:0; font-family:var(--font-body); color:var(--ink); font-size:16px; line-height:1.7;
     background:
-      radial-gradient(1000px 520px at 85% -10%, rgba(20,145,111,.14), transparent 62%),
-      radial-gradient(800px 480px at -10% 22%, rgba(212,175,106,.20), transparent 60%),
-      linear-gradient(180deg,#fdfaf2 0%,#f7f1e3 55%,#f3eddc 100%);
+      radial-gradient(1100px 560px at 88% -6%, rgba(27,138,107,.13), transparent 62%),
+      radial-gradient(900px 520px at 2% 8%, rgba(227,199,137,.26), transparent 62%),
+      linear-gradient(180deg,#FBF8F1 0%,#F7F2E7 55%,#F4EEE0 100%);
     min-height:100vh; overflow-x:hidden;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
   }
-  .amiri{font-family:"Amiri",serif}
-  #scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
-  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:26px 16px 70px}
+  [hidden]{display:none !important}
+  img,svg{max-width:100%}
+  a{color:inherit}
+  ::selection{background:rgba(192,153,78,.32); color:var(--emerald-darkest)}
+  :focus-visible{outline:2px solid var(--emerald-bright); outline-offset:3px}
+  .amiri{font-family:var(--font-quran)}
+  .container{width:min(var(--container),100% - 40px); margin-inline:auto}
+  @media(max-width:640px){ .container{width:min(var(--container),100% - 32px)}:root{--nav-h:64px} }
+  section[id]{scroll-margin-top:86px}
 
-  header.hero{perspective:1200px;text-align:center;padding:20px 4px 4px}
-  .hero-card{
-    transform-style:preserve-3d;transition:transform .18s ease;
-    background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,253,247,.58));
-    border:1px solid var(--stroke);border-radius:30px;padding:26px 20px 24px;
-    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.9);
-    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    position:relative;overflow:hidden;
-  }
-  .hero-card::after{content:"";position:absolute;inset:-40% -20% auto auto;width:60%;height:90%;
-    background:radial-gradient(closest-side,rgba(212,175,106,.18),transparent);pointer-events:none}
-  #hero3d{height:180px;margin:2px auto 0;transform:translateZ(60px)}
-  #hero3d canvas{display:block;margin:0 auto}
-  .tag{display:inline-block;font-size:12.5px;color:var(--emerald-dark);border:1px solid var(--stroke);
-    border-radius:999px;padding:6px 16px;background:rgba(255,255,255,.65);margin:8px 0 4px;transform:translateZ(40px);font-weight:700}
-  h1{font-size:clamp(28px,4.8vw,46px);margin:10px 0 10px;line-height:1.4;transform:translateZ(50px);color:var(--emerald-dark)}
-  h1 .grad{background:linear-gradient(90deg,var(--gold),var(--emerald2),var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lead{max-width:660px;margin:0 auto;color:#486256;font-size:clamp(14.5px,2vw,17px);line-height:2;transform:translateZ(30px)}
-  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px;transform:translateZ(45px)}
-  .btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;border-radius:14px;
-    padding:13px 26px;font-size:16px;font-weight:700;font-family:inherit;text-decoration:none;
-    transition:transform .15s ease,box-shadow .2s ease}
-  .btn.primary{background:linear-gradient(135deg,var(--emerald2),var(--emerald));color:#fff;
-    box-shadow:0 16px 34px rgba(14,107,82,.35), inset 0 1px 0 rgba(255,255,255,.25)}
-  .btn.primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 20px 44px rgba(14,107,82,.45)}
-  .btn.ghost{background:rgba(255,255,255,.7);color:var(--emerald-dark);border:1px solid var(--stroke)}
-  .btn.ghost:hover{background:#fff}
-  .stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px;transform:translateZ(25px)}
-  .stat{min-width:118px;padding:10px 14px;border-radius:14px;border:1px solid rgba(14,107,82,.15);
-    background:rgba(255,255,255,.65)}
-  .stat b{display:block;font-size:20px;color:var(--emerald)}
-  .stat span{font-size:12px;color:var(--muted)}
-  .capacity-line{display:none;margin-top:14px;font-size:13.5px;font-weight:700;color:var(--emerald-dark);
-    background:rgba(20,145,111,.09);border:1px solid rgba(20,145,111,.25);border-radius:999px;padding:7px 16px;transform:translateZ(30px)}
-  .capacity-line.show{display:inline-block}
+  /* ============ buttons ============ */
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:9px; font-family:var(--font-body); font-weight:700; font-size:15.5px; line-height:1; padding:16px 26px; border-radius:15px; border:1px solid transparent; cursor:pointer; text-decoration:none; transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .25s, background .25s, border-color .25s; -webkit-tap-highlight-color:transparent; white-space:nowrap}
+  .btn svg{width:18px;height:18px;flex:none;transition:transform .25s}
+  .btn-primary{background:linear-gradient(140deg,#167860 0%,#0C4C3C 55%,#0A3E33 100%); color:#fff; box-shadow:0 18px 34px -14px rgba(10,62,51,.6), inset 0 1px 0 rgba(255,255,255,.2)}
+  .btn-primary:hover{transform:translateY(-2px); box-shadow:0 24px 42px -14px rgba(10,62,51,.7), inset 0 1px 0 rgba(255,255,255,.25)}
+  .btn-primary:hover .arr{transform:translateX(-3px)}
+  .btn-gold{background:linear-gradient(140deg,#EED8A6,#CCA55C 58%,#B58B42); color:#2A1E07; box-shadow:0 18px 34px -14px rgba(160,120,50,.55), inset 0 1px 0 rgba(255,255,255,.5)}
+  .btn-gold:hover{transform:translateY(-2px); box-shadow:0 24px 42px -14px rgba(160,120,50,.65)}
+  .btn-ghost{background:rgba(255,255,255,.62); border-color:var(--gold-line); color:var(--emerald-deep); box-shadow:var(--shadow-sm); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+  .btn-ghost:hover{background:#fff; border-color:var(--gold); transform:translateY(-2px)}
 
-  h2.sec{color:var(--emerald-dark);font-size:clamp(21px,3vw,27px);margin:38px 0 6px;text-align:center}
-  p.secsub{text-align:center;color:var(--muted);font-size:14px;margin:0 auto 16px;max-width:640px;line-height:1.9}
-  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  @media(max-width:760px){.steps{grid-template-columns:1fr 1fr}}
-  @media(max-width:430px){.steps{grid-template-columns:1fr}}
-  .step{background:rgba(255,255,255,.72);border:1px solid rgba(183,142,66,.22);border-radius:18px;padding:18px 14px;text-align:center;
-    transition:transform .25s ease,box-shadow .25s ease;box-shadow:0 8px 24px rgba(23,53,42,.06)}
-  .step:hover{transform:translateY(-5px);box-shadow:0 18px 36px rgba(23,53,42,.12)}
-  .step .num{width:40px;height:40px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1e06;font-weight:800;font-size:17px}
-  .step h3{margin:0 0 5px;font-size:15.5px;color:var(--emerald-dark)}
-  .step p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.9}
+  /* ============ nav ============ */
+  .nav{position:fixed; inset-inline:0; top:0; z-index:60; height:var(--nav-h); display:flex; align-items:center; transition:background .3s, box-shadow .3s, border-color .3s; border-bottom:1px solid transparent}
+  .nav.scrolled{background:rgba(251,248,241,.84); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); border-bottom-color:var(--line); box-shadow:0 10px 32px -20px rgba(10,62,51,.3)}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .brand{display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ink); min-width:0}
+  .brand-mark{width:40px; height:40px; border-radius:13px; background:linear-gradient(145deg,#13725C,#0A3E33); display:grid; place-items:center; color:var(--gold-light); flex:none; box-shadow:0 10px 20px -10px rgba(10,62,51,.55), inset 0 1px 0 rgba(255,255,255,.18)}
+  .brand-mark svg{width:24px; height:24px}
+  .brand-name{display:flex; flex-direction:column; line-height:1.25}
+  .brand-name b{font-family:var(--font-display); font-size:16.5px; font-weight:600; white-space:nowrap}
+  .brand-name span{font-size:10.8px; color:var(--muted); font-weight:500; margin-top:1px}
+  .nav-links{display:flex; gap:28px; align-items:center}
+  .nav-links a{font-size:14.5px; font-weight:500; color:var(--ink-soft); text-decoration:none; position:relative; padding:6px 0; transition:color .2s}
+  .nav-links a::after{content:""; position:absolute; bottom:0; right:0; left:100%; height:1.5px; background:var(--gold); transition:left .25s}
+  .nav-links a:hover{color:var(--emerald)}
+  .nav-links a:hover::after{left:0}
+  .nav .btn{padding:11px 18px; font-size:13.8px; border-radius:12px}
+  @media(max-width:920px){ .nav-links{display:none} }
+  @media(max-width:400px){ .brand-name span{display:none} .brand-name b{font-size:14.5px} .brand-mark{width:36px;height:36px;border-radius:11px} .nav .btn{padding:10px 13px; font-size:12.8px} }
 
-  .periods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  @media(max-width:760px){.periods{grid-template-columns:1fr 1fr}}
-  .period{perspective:700px}
-  .period-inner{background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.45));
-    border:1px solid rgba(183,142,66,.25);border-radius:18px;padding:16px 12px;height:100%;
-    transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d;box-shadow:0 10px 26px rgba(23,53,42,.07)}
-  .period:hover .period-inner{transform:rotateX(8deg) rotateY(-8deg) translateY(-4px);box-shadow:0 20px 40px rgba(23,53,42,.14)}
-  .period .ic{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:12px;
-    background:rgba(212,175,106,.16);border:1px solid var(--stroke);margin-bottom:10px;color:var(--gold)}
-  .period h3{margin:0 0 4px;font-size:15.5px;color:var(--emerald-dark)}
-  .period .win{font-size:11.5px;color:var(--gold);font-weight:700;margin-bottom:5px;display:block}
-  .period p{margin:0;font-size:12.8px;color:var(--muted);line-height:1.9}
+  /* ============ hero ============ */
+  .hero{position:relative; overflow-x:clip; padding-top:calc(var(--nav-h) + clamp(26px,5vw,58px)); padding-bottom:clamp(18px,3vw,36px)}
+  .hero::before{content:""; position:absolute; inset-inline:-10%; top:0; height:620px; background:radial-gradient(closest-side at 30% 30%, rgba(192,153,78,.14), transparent 70%); pointer-events:none; z-index:-1}
+  .hero-grid{display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr); gap:clamp(26px,4.5vw,56px); align-items:center}
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; padding:8px 14px 8px 15px; border-radius:999px; background:rgba(255,255,255,.74); border:1px solid var(--gold-line); color:var(--emerald); font-size:12.5px; font-weight:700; box-shadow:var(--shadow-sm); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  .eyebrow i{width:6px; height:6px; border-radius:50%; background:var(--gold); box-shadow:0 0 0 3px rgba(192,153,78,.2); flex:none}
+  .hero h1{font-family:var(--font-display); font-weight:600; font-size:clamp(2.05rem,4.5vw,3.55rem); line-height:1.36; margin:20px 0 18px; color:var(--emerald-darkest); letter-spacing:-.01em}
+  .hero h1 .grad{background:linear-gradient(100deg,#A97C32 0%,#D2AC64 42%,#0F6A52 100%); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap}
+  .hero .lead{font-size:clamp(15.5px,1.5vw,17.2px); line-height:2.05; color:var(--ink-soft); max-width:555px; margin:0 0 26px}
+  .cta-row{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+  .cap-pill{display:inline-flex; align-items:center; gap:9px; margin-top:18px; padding:9px 16px; border-radius:999px; background:rgba(228,243,236,.88); border:1px solid rgba(27,138,107,.24); color:var(--emerald-deep); font-size:13.2px; font-weight:700; max-width:100%}
+  .cap-pill .pulse{flex:none}
+  .cap-pill.is-full{background:#FBF1DD; border-color:var(--gold-line); color:#7A5A1E}
+  .cap-pill.is-full .pulse{background:var(--gold); animation:none; box-shadow:none}
+  .pulse{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--emerald-bright); box-shadow:0 0 0 0 rgba(27,138,107,.5); animation:pulse 2.2s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 8px rgba(27,138,107,0)} 100%{box-shadow:0 0 0 0 rgba(27,138,107,0)}}
+  .trust-list{list-style:none; display:flex; flex-wrap:wrap; gap:8px 22px; padding:0; margin:20px 0 0}
+  .trust-list li{display:inline-flex; align-items:center; gap:7px; font-size:13.2px; font-weight:600; color:var(--ink-soft)}
+  .trust-list svg{width:15px; height:15px; color:var(--emerald-bright); flex:none}
 
-  .why{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-  @media(max-width:760px){.why{grid-template-columns:1fr}}
-  .why .card{background:rgba(255,255,255,.7);border:1px solid rgba(183,142,66,.22);border-radius:18px;padding:18px;box-shadow:0 10px 26px rgba(23,53,42,.06)}
-  .why h3{margin:0 0 6px;color:var(--emerald-dark);font-size:16px}
-  .why p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.95}
+  /* ============ 3D arch stage ============ */
+  .stage{position:relative; width:100%; max-width:450px; margin-inline:auto; padding:8px 0 16px}
+  .stage-halo{position:absolute; inset:12% 3% 4% 3%; background:radial-gradient(closest-side, rgba(192,153,78,.34), transparent 72%); filter:blur(34px); z-index:0; pointer-events:none}
+  .arch{position:relative; width:min(100%,400px); aspect-ratio:400/480; margin-inline:auto; border-radius:999px 999px 36px 36px; overflow:hidden; isolation:isolate; background:radial-gradient(110% 82% at 50% 24%, #1B7059 0%, #0C4A3C 44%, #062A22 100%); border:1px solid rgba(227,199,137,.55); box-shadow:0 52px 90px -42px rgba(6,42,35,.7), 0 24px 44px -28px rgba(6,42,35,.5), inset 0 1px 0 rgba(255,255,255,.12); z-index:1}
+  .arch::before{content:""; position:absolute; inset:10px; border-radius:inherit; border:1px solid rgba(227,199,137,.30); z-index:5; pointer-events:none}
+  .arch::after{content:""; position:absolute; inset-inline:18%; top:8%; height:32%; border-radius:50%; background:radial-gradient(closest-side, rgba(255,224,156,.22), transparent); filter:blur(8px); z-index:1; pointer-events:none}
+  .arch-pattern{position:absolute; inset:0; width:100%; height:100%; opacity:.17; z-index:1; pointer-events:none}
+  .stage3d{position:absolute; inset:0; z-index:2}
+  .stage3d canvas{position:absolute !important; inset:0; width:100% !important; height:100% !important; display:block}
+  .arch-fallback{position:absolute; inset:0; z-index:2; display:none; align-items:center; justify-content:center}
+  .arch-fallback.show{display:flex}
+  .arch-fallback svg{width:62%; height:auto; filter:drop-shadow(0 18px 28px rgba(0,0,0,.4)); animation:floaty 6.5s ease-in-out infinite}
+  .arch-base{position:absolute; z-index:3; inset-inline:0; bottom:0; height:44%; background:linear-gradient(to top, rgba(5,34,28,.94) 6%, rgba(5,34,28,.55) 46%, transparent 100%); pointer-events:none}
+  .arch-caption{position:absolute; z-index:4; inset-inline:14px; bottom:20px; text-align:center; color:#F9EDD2; pointer-events:none}
+  .arch-caption .amiri{display:block; font-size:clamp(17px,2vw,21px); line-height:1.9; text-shadow:0 2px 14px rgba(0,0,0,.4)}
+  .arch-caption small{display:block; margin-top:1px; font-size:11.2px; color:rgba(227,199,137,.82); font-weight:600}
+  .chip{position:absolute; z-index:6; display:flex; align-items:center; gap:10px; padding:9px 10px 9px 14px; border-radius:16px; background:rgba(255,255,255,.92); border:1px solid rgba(255,255,255,.95); box-shadow:0 20px 40px -18px rgba(6,42,35,.5), 0 0 0 1px var(--gold-line); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); animation:floaty 6.5s ease-in-out infinite; white-space:nowrap}
+  .chip-time{top:28%; left:-4px}
+  .chip-quote{bottom:22%; right:-4px; animation-delay:-3.2s}
+  .chip-ic{width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:var(--mint); color:var(--emerald); flex:none}
+  .chip-ic svg{width:19px; height:19px}
+  .chip-ic.gold{background:var(--gold-pale); color:#A9781F}
+  .chip-txt{display:flex; flex-direction:column; gap:1px; text-align:right}
+  .chip-txt b{font-size:12.8px; color:var(--emerald-darkest); font-weight:800; line-height:1.5}
+  .chip-txt small{font-size:11px; color:var(--muted); font-weight:600; line-height:1.5}
+  @keyframes floaty{0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)}}
 
-  .preview{margin:0 auto;max-width:720px;background:rgba(255,255,255,.75);
-    border:1px solid var(--stroke);border-radius:24px;padding:24px;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
-  .preview .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-  .preview .chip{background:#e7f3ec;color:var(--emerald);border-radius:999px;padding:4px 14px;font-size:12.5px;font-weight:700}
-  .preview .date{font-size:12.5px;color:var(--muted)}
-  .preview blockquote{margin:0;padding:16px 18px;border-right:4px solid var(--gold);border-radius:14px;
-    background:#fdf6e7;font-size:17px;line-height:2.15;color:#2a3a32}
-  .preview .meta{margin-top:12px;font-size:12.5px;color:var(--muted);line-height:2}
-  .preview .meta b{color:var(--emerald)}
+  /* ============ sources ============ */
+  .sources{padding:10px 0 0}
+  .sources-bar{display:flex; align-items:center; justify-content:space-between; gap:14px 28px; flex-wrap:wrap; padding:16px 24px; border-radius:20px; background:rgba(255,255,255,.62); border:1px solid var(--gold-line); box-shadow:var(--shadow-sm); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px)}
+  .sources-title{display:inline-flex; align-items:center; gap:8px; font-size:12.8px; font-weight:800; color:var(--emerald); letter-spacing:.01em; white-space:nowrap}
+  .sources-title svg{width:16px; height:16px; color:var(--gold)}
+  .sources-list{list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:0; margin:0}
+  .sources-list li{font-size:13.2px; font-weight:600; color:var(--ink-soft); padding:5px 13px; border-radius:999px; background:rgba(16,53,43,.045); border:1px solid rgba(16,53,43,.06)}
+  @media(max-width:760px){ .sources-bar{justify-content:center; text-align:center; padding:14px 16px} .sources-list{justify-content:center} }
 
-  .panel{margin-top:36px;border-radius:26px;border:1px solid var(--stroke);
-    background:linear-gradient(150deg,rgba(255,255,255,.85),rgba(255,255,255,.55));
-    backdrop-filter:blur(12px);box-shadow:var(--shadow);padding:26px 22px}
-  .panel h2{margin:0 0 6px;color:var(--emerald-dark);font-size:22px;text-align:right}
-  .panel .sub{margin:0 0 18px;color:var(--muted);font-size:13.5px}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:640px){.grid{grid-template-columns:1fr}}
-  .field{display:flex;flex-direction:column;gap:6px}
-  .field label{font-size:13.5px;color:var(--emerald-dark);font-weight:700}
-  .field input,.field select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid rgba(183,142,66,.38);
-    background:#fff;color:var(--ink);font-size:14.5px;font-family:inherit;transition:border .2s,box-shadow .2s}
-  .field input:focus,.field select:focus{outline:none;border-color:var(--emerald2);box-shadow:0 0 0 3px rgba(20,145,111,.16)}
-  .hint{font-size:11.5px;color:#8a7f68}
-  .channels{display:flex;gap:10px;flex-wrap:wrap;margin-top:2px}
-  .ch{flex:1;min-width:150px;border:1px solid rgba(183,142,66,.38);border-radius:14px;padding:12px 14px;cursor:pointer;
-    background:#fff;transition:.2s;display:flex;gap:10px;align-items:center;color:var(--ink)}
-  .ch:has(input:checked){border-color:var(--emerald2);background:#eef7f1;box-shadow:0 0 0 2px rgba(20,145,111,.18)}
-  .ch input{accent-color:var(--emerald2)}
-  .ch .badge{font-size:10.5px;background:var(--gold);color:#241a06;padding:2px 8px;border-radius:999px;font-weight:800}
-  .times{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-  @media(max-width:640px){.times{grid-template-columns:repeat(2,1fr)}}
-  .consent{margin:16px 0 4px;font-size:12.5px;line-height:2;color:#5c5648;background:rgba(212,175,106,.10);
-    border-right:3px solid var(--gold);border-radius:10px;padding:10px 12px}
-  .submit{margin-top:14px;width:100%;padding:15px;font-size:17px;border-radius:16px;justify-content:center}
-  .loader{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;
-    animation:spin .8s linear infinite}
-  .loading .loader{display:inline-block}
+  /* ============ sections ============ */
+  .section{padding-block:clamp(48px,7vw,88px); position:relative}
+  .sec-head{text-align:center; max-width:700px; margin:0 auto clamp(30px,4vw,46px)}
+  .kicker{display:inline-flex; align-items:center; gap:10px; color:#A9781F; font-weight:800; font-size:13px; margin-bottom:12px}
+  .kicker::before, .kicker::after{content:""; width:22px; height:1px; background:linear-gradient(90deg,transparent,var(--gold))}
+  .kicker::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .sec-head h2, .h2{font-family:var(--font-display); font-weight:600; color:var(--emerald-darkest); font-size:clamp(1.65rem,3.1vw,2.45rem); line-height:1.42; margin:0 0 12px}
+  .sec-head p{color:var(--muted); font-size:clamp(14.5px,1.4vw,16px); line-height:2; margin:0}
+
+  /* ============ how it works ============ */
+  .steps{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+  @media(max-width:980px){ .steps{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:560px){ .steps{grid-template-columns:1fr} }
+  .step{position:relative; overflow:hidden; background:linear-gradient(170deg,rgba(255,255,255,.94),rgba(255,255,255,.66)); border:1px solid var(--line); border-radius:24px; padding:26px 22px 24px; box-shadow:var(--shadow-sm); transition:transform .3s, box-shadow .3s, border-color .3s; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  .step:hover{transform:translateY(-6px); box-shadow:var(--shadow-md); border-color:var(--gold-line)}
+  .step-num{position:absolute; top:8px; left:18px; font-family:var(--font-display); font-size:46px; font-weight:600; line-height:1; color:rgba(192,153,78,.17); user-select:none}
+  .step-ic{width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:linear-gradient(145deg,#FFF9EB,#F3E5C6); color:#9A732F; border:1px solid rgba(192,153,78,.35); margin-bottom:16px; box-shadow:inset 0 1px 0 #fff}
+  .step-ic svg{width:22px; height:22px}
+  .step h3{font-family:var(--font-display); font-size:17px; font-weight:600; margin:0 0 8px; color:var(--emerald-darkest)}
+  .step p{margin:0; color:var(--muted); font-size:13.8px; line-height:1.95}
+
+  /* ============ program periods ============ */
+  .periods{display:grid; grid-template-columns:repeat(4,1fr); gap:18px}
+  @media(max-width:980px){ .periods{grid-template-columns:repeat(2,1fr)} }
+  @media(max-width:560px){ .periods{grid-template-columns:1fr} }
+  .period{--accent:#A9781F; --tint:#FBF1DA; --accent-line:rgba(169,120,31,.26); --glow:rgba(227,199,137,.55); --bar:linear-gradient(90deg,#E9C77E,#C0994E);
+    position:relative; display:flex; flex-direction:column; overflow:hidden; border-radius:24px; padding:24px 20px 20px; background:linear-gradient(180deg,#FFFFFF, rgba(255,255,255,.74)); border:1px solid var(--line); box-shadow:var(--shadow-sm); transition:transform .3s, box-shadow .3s, border-color .3s}
+  .period.midday{--accent:#0F7A5E; --tint:#E6F4EE; --accent-line:rgba(15,122,94,.22); --glow:rgba(110,205,170,.42); --bar:linear-gradient(90deg,#4FBF9B,#0F7A5E)}
+  .period.evening{--accent:#B4602B; --tint:#FBEEE2; --accent-line:rgba(180,96,43,.22); --glow:rgba(240,180,130,.5); --bar:linear-gradient(90deg,#EBA772,#B4602B)}
+  .period.night{--accent:#3B4C8F; --tint:#EAECF8; --accent-line:rgba(59,76,143,.22); --glow:rgba(140,155,225,.4); --bar:linear-gradient(90deg,#7B8BD9,#3B4C8F)}
+  .period::before{content:""; position:absolute; inset:0 0 auto 0; height:4px; background:var(--bar)}
+  .period::after{content:""; position:absolute; width:150px; height:150px; border-radius:50%; top:-64px; left:-54px; background:radial-gradient(closest-side,var(--glow),transparent); opacity:.75; pointer-events:none}
+  .period:hover{transform:translateY(-6px); box-shadow:var(--shadow-md); border-color:var(--gold-line)}
+  .period-top{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px; position:relative}
+  .period-ic{width:48px; height:48px; border-radius:15px; display:grid; place-items:center; background:var(--tint); color:var(--accent); border:1px solid var(--accent-line); box-shadow:inset 0 1px 0 #fff}
+  .period-ic svg{width:23px; height:23px}
+  .period-time{font-size:12.3px; font-weight:700; color:var(--accent); background:var(--tint); border:1px solid var(--accent-line); padding:5px 11px; border-radius:999px; direction:ltr; font-variant-numeric:tabular-nums; white-space:nowrap}
+  .period h3{font-family:var(--font-display); font-size:19px; font-weight:600; margin:0 0 7px; color:var(--emerald-darkest)}
+  .period p{font-size:13.7px; line-height:1.95; color:var(--muted); margin:0 0 16px; flex:1}
+  .period-tags{display:flex; flex-wrap:wrap; gap:6px; border-top:1px dashed var(--line); padding-top:14px}
+  .period-tags span{font-size:11.3px; font-weight:600; color:var(--ink-soft); background:rgba(16,53,43,.05); padding:4px 9px; border-radius:8px}
+
+  /* ============ sample message ============ */
+  .sample-panel{position:relative; overflow:hidden; display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(24px,4vw,48px); align-items:center; background:linear-gradient(135deg,#F0F7F3 0%,#FAF6EC 55%,#F6ECD8 100%); border:1px solid var(--line); border-radius:34px; padding:clamp(24px,4vw,52px); box-shadow:var(--shadow-sm)}
+  .sample-pattern{position:absolute; inset:0; width:100%; height:100%; opacity:.08; pointer-events:none}
+  .sample-copy{position:relative; z-index:1}
+  .sample-copy h2{font-family:var(--font-display); font-weight:600; font-size:clamp(1.55rem,2.9vw,2.25rem); line-height:1.42; color:var(--emerald-darkest); margin:0 0 14px}
+  .sample-copy > p{color:var(--muted); font-size:15px; line-height:2.05; margin:0}
+  @media(max-width:860px){ .sample-panel{grid-template-columns:1fr; text-align:right} }
+  .check-list{list-style:none; padding:0; margin:18px 0 0; display:flex; flex-direction:column; gap:12px}
+  .check-list li{display:flex; align-items:flex-start; gap:10px; font-size:14px; color:var(--ink-soft); line-height:1.85; font-weight:500}
+  .check-list .tick{width:22px; height:22px; border-radius:50%; flex:none; background:var(--mint); color:var(--emerald-bright); display:grid; place-items:center; margin-top:3px}
+  .check-list .tick svg{width:12px; height:12px}
+  .check-list.on-dark li{color:rgba(255,255,255,.86)}
+  .check-list.on-dark .tick{background:rgba(227,199,137,.18); color:var(--gold-light)}
+
+  .phone-wrap{position:relative; z-index:1; display:flex; justify-content:center}
+  .phone{width:min(100%,320px); background:linear-gradient(160deg,#104C3E,#06271F); border-radius:40px; padding:9px; box-shadow:0 46px 80px -34px rgba(6,42,35,.6), inset 0 0 0 1px rgba(227,199,137,.45); transform:rotate(-2.2deg)}
+  .phone-screen{background:#EFEAE0; border-radius:32px; overflow:hidden; position:relative}
+  .chat-head{display:flex; align-items:center; gap:10px; padding:16px 14px 13px; background:linear-gradient(135deg,#12604C,#0B4437); color:#fff}
+  .chat-avatar{width:36px; height:36px; border-radius:50%; background:rgba(255,255,255,.13); border:1px solid rgba(227,199,137,.45); display:grid; place-items:center; color:var(--gold-light); flex:none}
+  .chat-avatar svg{width:20px; height:20px}
+  .chat-name{display:flex; flex-direction:column; line-height:1.35; flex:1; min-width:0}
+  .chat-name b{font-size:13px; font-weight:700}
+  .chat-name small{font-size:10.5px; color:rgba(255,255,255,.65)}
+  .chat-dots{color:rgba(255,255,255,.7); font-size:18px; letter-spacing:2px; line-height:1}
+  .chat-body{padding:14px 12px 12px; background-color:#EFEAE0; background-image:radial-gradient(rgba(14,90,70,.07) 1px, transparent 1px); background-size:14px 14px}
+  .chat-date{width:fit-content; margin:0 auto 10px; font-size:10.5px; font-weight:700; color:#75867E; background:rgba(255,255,255,.78); border:1px solid rgba(16,53,43,.08); padding:4px 12px; border-radius:999px}
+  .bubble{background:#fff; border-radius:18px 6px 18px 18px; padding:15px 16px 11px; border:1px solid rgba(192,153,78,.3); box-shadow:0 12px 26px -16px rgba(6,42,35,.35)}
+  .bubble-text{font-family:var(--font-quran); font-size:16.5px; line-height:2.05; color:#1C3A31; margin:0 0 12px; text-align:right}
+  .bubble-meta{display:flex; flex-direction:column; gap:6px; border-top:1px dashed rgba(16,53,43,.16); padding-top:10px; margin:0}
+  .bubble-meta > div{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap}
+  .bubble-meta dt{font-size:10.5px; font-weight:800; color:#A9781F; min-width:42px; margin:0}
+  .bubble-meta dd{margin:0; font-size:11.3px; color:#5E7369; line-height:1.65}
+  .grade{display:inline-block; background:var(--mint); color:var(--emerald); font-weight:800; font-size:10.5px; padding:2px 9px; border-radius:999px; border:1px solid rgba(27,138,107,.22)}
+  .bubble-foot{display:flex; align-items:center; justify-content:flex-end; gap:4px; margin-top:8px; font-size:10.5px; color:#8A9A92; direction:ltr}
+  .bubble-foot svg{width:14px; height:14px; color:#2FA383}
+  .chat-input{display:flex; align-items:center; justify-content:space-between; margin-top:12px; background:#fff; border:1px solid rgba(16,53,43,.1); border-radius:999px; padding:9px 14px; font-size:11px; color:#93A29A}
+
+  /* ============ why bento ============ */
+  .bento{display:grid; grid-template-columns:repeat(12,1fr); gap:18px}
+  .feat{grid-column:span 6; position:relative; overflow:hidden; min-height:310px; display:flex; flex-direction:column; justify-content:flex-end; border-radius:26px; padding:clamp(24px,3vw,34px); background:radial-gradient(120% 130% at 100% 0%, #187259 0%, #0B4336 48%, #072C25 100%); border:1px solid rgba(227,199,137,.4); box-shadow:0 34px 70px -34px rgba(6,42,35,.6)}
+  .feat-pattern{position:absolute; inset:0; width:100%; height:100%; opacity:.15; pointer-events:none}
+  .feat::after{content:""; position:absolute; width:230px; height:230px; left:-72px; top:-72px; border-radius:50%; background:radial-gradient(closest-side, rgba(227,199,137,.34), transparent); pointer-events:none}
+  .feat-icon{position:relative; z-index:1; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; background:rgba(227,199,137,.16); border:1px solid rgba(227,199,137,.4); color:var(--gold-light); margin-bottom:auto}
+  .feat-icon svg{width:22px; height:22px}
+  .feat h3{position:relative; z-index:1; font-family:var(--font-display); font-size:clamp(1.35rem,2.2vw,1.72rem); font-weight:600; margin:26px 0 10px; color:#fff}
+  .feat p{position:relative; z-index:1; color:rgba(255,255,255,.83); font-size:14.8px; line-height:2.05; margin:0 0 18px; max-width:530px}
+  .feat-chips{position:relative; z-index:1; display:flex; flex-wrap:wrap; gap:8px}
+  .feat-chips span{font-size:11.5px; font-weight:700; color:var(--gold-light); border:1px solid rgba(227,199,137,.35); background:rgba(227,199,137,.08); padding:5px 11px; border-radius:999px}
+  .why-card{grid-column:span 3; background:linear-gradient(170deg,rgba(255,255,255,.93),rgba(255,255,255,.66)); border:1px solid var(--line); border-radius:24px; padding:24px 22px; box-shadow:var(--shadow-sm); transition:transform .3s, box-shadow .3s, border-color .3s}
+  .why-card.wide{grid-column:span 4}
+  .why-card:hover{transform:translateY(-5px); box-shadow:var(--shadow-md); border-color:var(--gold-line)}
+  .why-ic{width:44px; height:44px; border-radius:13px; display:grid; place-items:center; background:linear-gradient(145deg,#FFF8E9,#F3E5C7); color:#9A732F; border:1px solid rgba(192,153,78,.35); margin-bottom:16px}
+  .why-ic.green{background:var(--mint); color:var(--emerald); border-color:rgba(27,138,107,.2)}
+  .why-ic svg{width:21px; height:21px}
+  .why-card h3{font-family:var(--font-display); font-size:17px; font-weight:600; color:var(--emerald-darkest); margin:0 0 8px}
+  .why-card p{color:var(--muted); font-size:13.8px; line-height:2; margin:0}
+  @media(max-width:1000px){ .feat{grid-column:span 12; min-height:0} .why-card, .why-card.wide{grid-column:span 6} }
+  @media(max-width:640px){ .why-card, .why-card.wide{grid-column:span 12} }
+
+  /* ============ register ============ */
+  .register-panel{position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:clamp(24px,3.6vw,48px); align-items:center; border-radius:38px; padding:clamp(22px,4vw,52px); background:radial-gradient(95% 110% at 88% 0%, #187059 0%, #0B4336 46%, #062A23 100%); border:1px solid rgba(227,199,137,.42); box-shadow:var(--shadow-lg)}
+  .register-pattern{position:absolute; inset:0; width:100%; height:100%; opacity:.12; pointer-events:none}
+  .reg-copy{position:relative; z-index:1; color:#fff}
+  .reg-copy .kicker{color:var(--gold-light)}
+  .reg-copy .kicker::before{background:linear-gradient(90deg,transparent,var(--gold-light))}
+  .reg-copy .kicker::after{background:linear-gradient(90deg,var(--gold-light),transparent)}
+  .reg-copy h2{font-family:var(--font-display); font-weight:600; font-size:clamp(1.75rem,3.1vw,2.5rem); line-height:1.42; margin:0 0 14px; color:#fff}
+  .reg-copy > p{color:rgba(255,255,255,.78); font-size:15px; line-height:2.05; margin:0}
+  .cap-box{margin-top:24px; padding:16px 18px 14px; border-radius:18px; background:rgba(255,255,255,.075); border:1px solid rgba(227,199,137,.28); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  .cap-row{display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap}
+  .cap-label{display:inline-flex; align-items:center; gap:9px; font-size:13.6px; font-weight:700; color:#fff}
+  .cap-label .pulse{background:#63DDB8}
+  .cap-state{font-size:11.5px; font-weight:700; color:var(--gold-light); background:rgba(227,199,137,.12); border:1px solid rgba(227,199,137,.3); padding:3px 10px; border-radius:999px; white-space:nowrap}
+  .cap-state.is-warn{background:rgba(240,170,110,.16); border-color:rgba(240,170,110,.4); color:#FFD0A8}
+  .cap-state.is-full{background:rgba(255,255,255,.12); border-color:rgba(255,255,255,.28); color:#fff}
+  .cap-bar{height:6px; border-radius:999px; background:rgba(255,255,255,.12); overflow:hidden; margin-top:12px}
+  .cap-bar i{display:block; height:100%; width:0; border-radius:inherit; background:linear-gradient(90deg,#E3C789,#57D2AE); transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .cap-note{margin:9px 0 0; font-size:11.5px; color:rgba(255,255,255,.55)}
+
+  .form-card{position:relative; z-index:1; background:linear-gradient(180deg,#FFFFFF,#FDFBF5); border-radius:28px; padding:clamp(20px,2.6vw,34px); box-shadow:0 44px 90px -34px rgba(0,0,0,.5), 0 0 0 1px rgba(227,199,137,.4)}
+  .form-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:18px}
+  .form-head h3{font-family:var(--font-display); font-weight:600; font-size:19px; margin:0; color:var(--emerald-darkest)}
+  .free-tag{font-size:11px; font-weight:800; color:#7A5A1E; background:var(--gold-pale); border:1px solid var(--gold-line); padding:4px 10px; border-radius:999px; white-space:nowrap}
+  .form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .form-row{margin-top:14px}
+  .field{display:flex; flex-direction:column; gap:6px; min-width:0}
+  .field label, .field-label{font-size:13px; font-weight:700; color:var(--emerald-deep); display:flex; align-items:center; gap:6px; margin:0}
+  .field label .opt{font-weight:500; font-size:11.3px; color:var(--muted)}
+  .field .hint{font-size:11.4px; color:var(--muted); line-height:1.65}
+  .field input{width:100%; min-width:0; height:48px; padding:0 14px; border-radius:13px; border:1px solid rgba(16,53,43,.16); background:#fff; color:var(--ink); font-family:inherit; font-size:14.5px; transition:border-color .2s, box-shadow .2s; appearance:none; -webkit-appearance:none}
+  .field input::placeholder{color:#93A39B}
+  .field input:hover{border-color:rgba(16,53,43,.3)}
+  .field input:focus{outline:none; border-color:var(--emerald-bright); box-shadow:0 0 0 4px rgba(27,138,107,.14)}
+
+  .channels{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .ch{position:relative; display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:15px; border:1.5px solid rgba(16,53,43,.14); background:#fff; cursor:pointer; transition:border-color .2s, box-shadow .2s, background .2s; user-select:none}
+  .ch:hover{border-color:rgba(16,53,43,.3)}
+  .ch input{position:absolute; opacity:0; width:1px; height:1px; pointer-events:none}
+  .ch.is-on{border-color:var(--emerald-bright); background:#F1F9F5; box-shadow:0 0 0 3px rgba(27,138,107,.12)}
+  .ch input:focus-visible ~ .ch-check{box-shadow:0 0 0 3px rgba(27,138,107,.32)}
+  .ch-box{width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:var(--mint); color:var(--emerald); flex:none}
+  .ch-box svg{width:18px; height:18px}
+  .ch-text{display:flex; flex-direction:column; gap:2px; min-width:0}
+  .ch-text b{font-size:13.8px; color:var(--ink); display:flex; align-items:center; gap:6px; flex-wrap:wrap; line-height:1.5}
+  .ch-text em{font-style:normal; font-size:10px; font-weight:800; background:linear-gradient(140deg,#EBD3A0,#C9A258); color:#2A1E07; padding:2px 7px; border-radius:999px; line-height:1.5}
+  .ch-text small{font-size:10.8px; color:var(--muted); line-height:1.5}
+  .ch-check{width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(16,53,43,.25); background:#fff; display:grid; place-items:center; margin-inline-start:auto; color:transparent; flex:none; transition:background .2s, border-color .2s, color .2s, box-shadow .2s}
+  .ch-check svg{width:11px; height:11px}
+  .ch.is-on .ch-check{background:var(--emerald-bright); border-color:var(--emerald-bright); color:#fff}
+  .email-wrap{display:none; margin-top:10px}
+  .email-wrap.show{display:block; animation:fadeUp .35s ease both}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none}}
+
+  .times-head{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:8px}
+  .times-head small{font-size:11.3px; color:var(--muted)}
+  .times-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:9px}
+  .time-field{min-width:0; background:#FBF8F1; border:1px solid rgba(16,53,43,.1); border-radius:14px; padding:8px 8px 4px; text-align:center; transition:border-color .2s, box-shadow .2s, background .2s}
+  .time-field:focus-within{border-color:var(--emerald-bright); background:#fff; box-shadow:0 0 0 3px rgba(27,138,107,.12)}
+  .time-field label{display:block; font-size:11.3px; font-weight:700; color:var(--muted); margin-bottom:1px}
+  .time-field input{width:100%; min-width:0; height:36px; padding:0; border:none; background:transparent; text-align:center; direction:ltr; font-family:inherit; font-size:15.5px; font-weight:800; color:var(--emerald-deep); font-variant-numeric:tabular-nums; cursor:pointer}
+  .time-field input:focus{outline:none; box-shadow:none}
+  .time-field input::-webkit-calendar-picker-indicator{opacity:.5; cursor:pointer}
+
+  .consent{margin-top:16px; padding:10px 13px; border-radius:12px; background:#FAF6EC; border:1px solid var(--gold-line); color:#6B6250; font-size:11.6px; line-height:1.9}
+  .form-error{display:none; margin-top:12px; padding:11px 14px; border-radius:12px; background:#FDF0EC; border:1px solid rgba(190,90,70,.3); color:#8A3A2A; font-size:13px; line-height:1.8}
+  .form-error.show{display:block}
+  .submit-btn{width:100%; height:54px; margin-top:14px; font-size:16.3px; border-radius:16px}
+  .spinner{display:none; width:18px; height:18px; border-radius:50%; border:2px solid rgba(255,255,255,.35); border-top-color:#fff; animation:spin .7s linear infinite; flex:none}
+  .submit-btn.is-loading .spinner{display:inline-block}
+  .submit-btn.is-loading .arr{display:none}
+  .submit-btn:disabled{opacity:.82; cursor:wait; transform:none}
   @keyframes spin{to{transform:rotate(360deg)}}
-  .result{display:none;margin-top:16px;padding:16px 18px;border-radius:16px;line-height:2;font-size:14.5px}
-  .result.ok{display:block;background:#e8f4ec;border:1px solid rgba(20,145,111,.35);color:var(--emerald-dark)}
-  .result.err{display:block;background:#fdf0ec;border:1px solid rgba(190,90,70,.35);color:#7c3a2c}
-  .result a{color:var(--emerald);font-weight:700}
-  .email-box{display:none}
-  .email-box.show{display:flex}
+  .micro{text-align:center; margin:10px 0 0; font-size:11.3px; color:var(--muted)}
 
-  .fullstate{display:none;text-align:center;padding:26px 12px 8px}
-  .fullstate.show{display:block}
-  .fullstate .moon-sm{width:64px;height:64px;margin:0 auto 10px;color:var(--gold);animation:float 3.5s ease-in-out infinite}
-  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-  .fullstate h3{color:var(--emerald-dark);margin:6px 0 8px;font-size:20px}
-  .fullstate p{color:var(--muted);line-height:2;font-size:14.5px;max-width:520px;margin:0 auto}
-  #formWrap.hidden{display:none}
+  .state-icon{width:72px; height:72px; border-radius:50%; display:grid; place-items:center; margin:0 auto 16px}
+  .full-ic{background:var(--gold-pale); color:var(--gold); border:1px solid var(--gold-line)}
+  .full-ic svg{width:32px; height:32px}
+  .ok-ic{background:var(--mint); color:var(--emerald-bright); border:1px solid rgba(27,138,107,.3)}
+  .ok-ic svg{width:32px; height:32px}
+  .full-state, .success-state{text-align:center; padding:10px 4px 6px; animation:fadeUp .4s ease both}
+  .full-state h3, .success-state h3{font-family:var(--font-display); font-weight:600; color:var(--emerald-darkest); font-size:clamp(19px,2.4vw,23px); line-height:1.5; margin:0 0 10px}
+  .full-state p, .success-state .state-lead{color:var(--muted); font-size:14.5px; line-height:2; margin:0 auto 14px; max-width:440px}
+  .full-chip{display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; background:#FBF1DD; border:1px solid var(--gold-line); color:#7A5A1E; font-weight:700; font-size:13px}
+  .state-note{font-size:12.3px !important; color:#8A9A92 !important; margin:14px auto 0 !important}
+  .tg-btn{width:100%; height:54px; font-size:16px; margin:4px 0 12px}
+  .tg-steps{list-style:none; counter-reset:st; padding:0; margin:0 auto 12px; max-width:410px; text-align:right}
+  .tg-steps li{counter-increment:st; position:relative; padding:7px 36px 7px 0; font-size:13.5px; color:var(--ink-soft); line-height:1.9}
+  .tg-steps li::before{content:counter(st); position:absolute; right:0; top:8px; width:24px; height:24px; border-radius:50%; background:var(--emerald); color:#fff; font-size:12px; font-weight:700; display:grid; place-items:center}
+  .email-note{background:var(--mint); border:1px solid rgba(27,138,107,.22); color:var(--emerald-deep); border-radius:13px; padding:11px 14px; font-size:13px; line-height:1.9; margin:6px 0 12px; text-align:right}
+  .link-btn{background:none; border:none; padding:8px 6px; color:var(--emerald); font-family:inherit; font-size:13.5px; font-weight:700; cursor:pointer; text-decoration:underline; text-underline-offset:4px}
 
-  .faq{max-width:760px;margin:0 auto}
-  details{background:rgba(255,255,255,.7);border:1px solid rgba(183,142,66,.25);border-radius:14px;margin-bottom:10px;padding:0 16px}
-  summary{cursor:pointer;padding:14px 0;font-weight:700;color:var(--emerald-dark);font-size:15px}
-  details p{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:2}
-  footer{margin-top:40px;text-align:center;color:#8a7f68;font-size:12px;line-height:2}
-  footer .orn{color:var(--gold);letter-spacing:8px;font-size:12px;margin-bottom:6px}
-  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
-  .reveal.in{opacity:1;transform:none}
+  /* ============ FAQ ============ */
+  .faq{max-width:780px; margin-inline:auto}
+  .faq-item{background:rgba(255,255,255,.8); border:1px solid var(--line); border-radius:18px; margin-bottom:12px; overflow:hidden; transition:border-color .25s, box-shadow .25s, background .25s; backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px)}
+  .faq-item[open]{background:#fff; border-color:var(--gold-line); box-shadow:var(--shadow-sm)}
+  .faq-item summary{list-style:none; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:18px 22px; font-family:var(--font-display); font-weight:600; font-size:15.6px; line-height:1.7; color:var(--emerald-darkest)}
+  .faq-item summary::-webkit-details-marker{display:none}
+  .faq-item summary .plus{width:28px; height:28px; border-radius:9px; display:grid; place-items:center; background:var(--gold-pale); color:#A9781F; flex:none; transition:transform .3s, background .3s, color .3s}
+  .faq-item summary .plus svg{width:14px; height:14px}
+  .faq-item[open] summary .plus{transform:rotate(45deg); background:var(--emerald); color:#fff}
+  .faq-item p{margin:0; padding:0 22px 20px; color:var(--muted); font-size:14px; line-height:2.05}
+
+  /* ============ footer ============ */
+  .footer{margin-top:20px; padding:36px 0 44px; border-top:1px solid var(--line); background:rgba(255,255,255,.42)}
+  .footer-inner{display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center}
+  .footer-brand{display:flex; align-items:center; gap:10px}
+  .footer-brand b{font-family:var(--font-display); font-weight:600; font-size:16px; color:var(--emerald-darkest)}
+  .footer p{margin:0; font-size:12.3px; line-height:2; color:var(--muted); max-width:640px}
+  .footer .orn{color:var(--gold); letter-spacing:8px; font-size:11px}
+
+  /* ============ reveal ============ */
+  .reveal.pre{opacity:0; transform:translateY(24px)}
+  .reveal.in{opacity:1; transform:none; transition:opacity .7s ease, transform .75s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in[data-stagger] > *{animation:rise .65s cubic-bezier(.2,.7,.2,1) backwards; animation-delay:calc(var(--i, 0) * 75ms)}
+  @keyframes rise{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+
+  /* ============ responsive ============ */
+  @media(max-width:980px){
+    .register-panel{grid-template-columns:1fr}
+    .reg-copy{text-align:center}
+    .reg-copy .check-list{max-width:400px; margin-inline:auto; text-align:right}
+    .cap-box{max-width:470px; margin-inline:auto; margin-top:22px; text-align:right}
+  }
+  @media(max-width:920px){
+    .hero-grid{grid-template-columns:1fr; gap:30px}
+    .hero-copy{display:flex; flex-direction:column; align-items:center; text-align:center}
+    .hero .lead{margin-inline:auto}
+    .cta-row, .trust-list{justify-content:center}
+    .stage{max-width:420px}
+  }
+  @media(max-width:640px){
+    .arch{width:min(100%,372px)}
+    .chip{padding:8px 8px 8px 11px; gap:8px; border-radius:14px}
+    .chip-ic{width:32px; height:32px; border-radius:10px}
+    .chip-ic svg{width:17px; height:17px}
+    .chip-txt b{font-size:12px}
+    .chip-txt small{font-size:10.4px}
+    .chip-time{left:0; top:24%}
+    .chip-quote{right:0; bottom:21%}
+    .form-card{border-radius:24px}
+    .faq-item summary{padding:16px 16px; font-size:14.6px}
+    .faq-item p{padding:0 16px 18px}
+  }
+  @media(max-width:560px){ .form-grid{grid-template-columns:1fr} }
+  @media(max-width:479px){ .channels{grid-template-columns:1fr} }
+  @media(max-width:420px){
+    .arch{width:min(90%,324px)}
+    .hero h1{font-size:clamp(1.8rem,8.4vw,2.3rem)}
+    .hero .lead{font-size:15px}
+    .cta-row{width:100%; gap:10px}
+    .cta-row .btn{flex:1 1 auto; padding:15px 16px; font-size:14.6px}
+    .trust-list{gap:6px 14px}
+    .trust-list li{font-size:12.2px}
+    .cap-pill{font-size:12px; padding:8px 13px}
+    .period{padding:20px 16px 16px}
+    .step{padding:22px 18px 20px}
+    .phone{transform:rotate(-1.4deg)}
+    .reg-copy h2{font-size:1.55rem}
+    .sources-title{font-size:12px}
+  }
   @media (prefers-reduced-motion: reduce){
-    .reveal{transition:none;opacity:1;transform:none}
-    *{animation-duration:.01ms !important}
+    html{scroll-behavior:auto}
+    *, *::before, *::after{animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important}
+    .reveal.pre{opacity:1; transform:none}
+    .reveal.in[data-stagger] > *{animation:none}
   }
 </style>
 </head>
 <body>
-<div id="scene" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="girihGold" width="64" height="64" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#E3C789" stroke-width="1">
+        <rect x="16" y="16" width="32" height="32"/>
+        <rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/>
+        <circle cx="32" cy="32" r="5"/>
+        <path d="M32 0v8M32 56v8M0 32h8M56 32h8"/>
+      </g>
+    </pattern>
+    <pattern id="girihGreen" width="64" height="64" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#0E5A46" stroke-width="1">
+        <rect x="16" y="16" width="32" height="32"/>
+        <rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)"/>
+        <circle cx="32" cy="32" r="5"/>
+        <path d="M32 0v8M32 56v8M0 32h8M56 32h8"/>
+      </g>
+    </pattern>
+  </defs>
+</svg>
 
-<div class="wrap">
-  <header class="hero">
-    <div class="hero-card" id="heroCard">
-      <div class="tag">مجاني 100% · بلا إعلانات · بلا بيع · بلا اختلاق</div>
-      <h1>الرفيق الإسلامي <span class="grad">اليومي</span></h1>
-      <p class="lead">
-        تذكير دافئ يصلك حيث أنت، في وقتك أنت: أذكار، حديث صحيح بمرجعه، قصة قصيرة، ودعاء —
-        مع رحلة تعلّم هادئة تتقدّم معك يوماً بعد يوم.
-      </p>
-      <div id="hero3d" aria-hidden="true"></div>
-      <div class="capacity-line" id="capacityLine" role="status"></div>
-      <div class="cta-row">
-        <a class="btn primary" href="#register">ابدأ رحلتك الآن</a>
-        <a class="btn ghost" href="#how">كيف يشتغل؟</a>
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="brand" href="#top" aria-label="الرفيق الإسلامي اليومي — الرئيسية">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M18.6 4.4l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <span class="brand-name">
+        <b>الرفيق الإسلامي اليومي</b>
+        <span>رفيقُك اليومي إلى الله</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="التنقل الرئيسي">
+      <a href="#how">كيف يعمل؟</a>
+      <a href="#program">البرنامج اليومي</a>
+      <a href="#why">لماذا نحن؟</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+    </nav>
+    <a class="btn btn-primary" href="#register">سجّل مجاناً</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow"><i aria-hidden="true"></i>مجاني 100% · بلا إعلانات · مصادر موثّقة</span>
+        <h1>رفيقٌ يوميٌّ يُعيدُ إلى يومِكَ<br><span class="grad">نورَهُ وسكينتَه</span></h1>
+        <p class="lead">
+          تذكيراتٌ مختارةٌ بعنايةٍ تصلك في وقتها: أذكار الصباح والمساء، حديثٌ صحيحٌ بدرجته، دعاءٌ موثّق،
+          وقصصٌ قصيرة — في رحلةِ تعلّمٍ هادئةٍ تمتدّ 30 يوماً. مجانيةٌ بالكامل، بلا إعلاناتٍ ولا بيع.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#register">ابدأ رحلتك مجاناً
+            <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#program">اكتشف البرنامج اليومي</a>
+        </div>
+        <div class="cap-pill" id="capPill" role="status" aria-live="polite">
+          <span class="pulse" aria-hidden="true"></span>
+          <span id="capPillText">جارٍ التحقق من الأماكن المتاحة…</span>
+        </div>
+        <ul class="trust-list">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>4 تذكيرات يومياً</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>بوقتك المحلي</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>إلغاء في أي لحظة</li>
+        </ul>
       </div>
-      <div class="stats">
-        <div class="stat"><b><span class="count" data-to="4">0</span></b><span>تذكيرات يومية</span></div>
-        <div class="stat"><b>×<span class="count" data-to="30">0</span></b><span>يوم دورة تعليمية</span></div>
-        <div class="stat"><b><span class="count" data-to="3">0</span></b><span>لغات (عربي/EN/FR)</span></div>
-        <div class="stat"><b>مجاني</b><span>بدون بطاقة بنكية</span></div>
+
+      <div class="stage">
+        <div class="stage-halo" aria-hidden="true"></div>
+        <div class="arch">
+          <svg class="arch-pattern" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#girihGold)"/></svg>
+          <div class="stage3d" id="stage3d" aria-hidden="true"></div>
+          <div class="arch-fallback" id="archFallback" aria-hidden="true">
+            <svg viewBox="0 0 240 240">
+              <defs>
+                <linearGradient id="fgGold" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#F6DDA6"/><stop offset=".48" stop-color="#D4AB5C"/><stop offset="1" stop-color="#A47A31"/>
+                </linearGradient>
+              </defs>
+              <path fill="url(#fgGold)" d="M135 28.1 A80 80 0 1 0 151.7 161.1 A68 68 0 1 1 135 28.1 Z" transform="translate(34 18) scale(1.02)"/>
+              <g transform="translate(168 118) scale(1.05)" fill="url(#fgGold)">
+                <rect x="-11" y="-11" width="22" height="22"/>
+                <rect x="-11" y="-11" width="22" height="22" transform="rotate(45)"/>
+              </g>
+            </svg>
+          </div>
+          <div class="arch-base" aria-hidden="true"></div>
+          <div class="arch-caption">
+            <span class="amiri">﴿ أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ ﴾</span>
+            <small>سورة الرعد · 28</small>
+          </div>
+        </div>
+
+        <div class="chip chip-time">
+          <span class="chip-ic" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+          </span>
+          <span class="chip-txt"><b>تذكير الصباح</b><small dir="ltr">05:30 – 07:30</small></span>
+        </div>
+        <div class="chip chip-quote">
+          <span class="chip-ic gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>
+          </span>
+          <span class="chip-txt"><b>برنامجك يبدأ اليوم</b><small>اليوم الأول من 30</small></span>
+        </div>
       </div>
     </div>
-  </header>
-
-  <h2 class="sec">كيف يعمل؟</h2>
-  <p class="secsub">أربع خطوات بسيطة، وصفر إزعاج: رسائلك تصل في نافذة الفئة الخاصة بها، وتنتهي عند انتهاء النافذة.</p>
-  <section id="how" class="steps reveal">
-    <div class="step"><div class="num">1</div><h3>سجّل</h3><p>اختر المدينة أو التوقيت والقناة (تيليجرام موصى به) وأوقاتك المفضلة.</p></div>
-    <div class="step"><div class="num">2</div><h3>تأكّد</h3><p>لو اخترت البريد، يصلك رابط تأكيد آمن صالح 24 ساعة.</p></div>
-    <div class="step"><div class="num">3</div><h3>استلم</h3><p>كل يوم: صباح، ظهر، مساء، ليل — حسب توقيتك المحلي، بمحتوى موثّق.</p></div>
-    <div class="step"><div class="num">4</div><h3>تقدّم</h3><p>عدّاد فردي: يوم تسجيلك هو اليوم 1، وتدور الدورة بعد 30 يوماً.</p></div>
   </section>
 
-  <h2 class="sec">برنامجك اليومي</h2>
-  <p class="secsub">أربع فترات، نوافذ صارمة لكل فئة، ومحتوى متسلسل — لا عشوائي.</p>
-  <section class="periods reveal">
-    <div class="period"><div class="period-inner">
-      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
-      <h3>الصباح</h3><span class="win">05:30 – 07:30</span>
-      <p>أذكار الصباح، آية، سيرة/قصة قصيرة، ودرس عملي.</p>
-    </div></div>
-    <div class="period"><div class="period-inner">
-      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></div>
-      <h3>منتصف النهار</h3><span class="win">11:30 – 13:30</span>
-      <p>حديث صحيح بدرجته، فائدة إسلامية، وتذكير بالصلاة.</p>
-    </div></div>
-    <div class="period"><div class="period-inner">
-      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M21 3v6h-6"/></svg></div>
-      <h3>المساء</h3><span class="win">17:00 – 19:30</span>
-      <p>أذكار المساء، دعاء موثّق بمصدره، وتأمل خفيف.</p>
-    </div></div>
-    <div class="period"><div class="period-inner">
-      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg></div>
-      <h3>الليل</h3><span class="win">20:30 – 22:30</span>
-      <p>أذكار النوم، قصة من قصص الأنبياء، وتقويم الغد.</p>
-    </div></div>
-  </section>
-
-  <h2 class="sec">لماذا هذا المشروع مختلف؟</h2>
-  <section class="why reveal">
-    <div class="card"><h3>مجاني ومفتوح المصدر</h3><p>نية خالصة بلا بيع ولا إعلانات. الكود والبنية مفتوحان للمراجعة، ويعمل على خوادم مجانية دون بطاقة بنكية.</p></div>
-    <div class="card"><h3>مصادر موثقة ودرجة الحديث</h3><p>كل نص مع مصدره ومرجعه ودرجته (صحيح/حسن...) من القرآن وصحيح البخاري ومسلم وحصن المسلم والرياض الصالحين — لا اختلاق أبداً.</p></div>
-    <div class="card"><h3>برنامج فردي 30 يوماً</h3><p>كل مستخدم يبدأ من اليوم 1 يوم تسجيله، ويتقدّم بسرعته في دورة مرتبة: أذكار، حديث، قصة.</p></div>
-    <div class="card"><h3>توسّع متعدد العمال</h3><p>طابور ذكي بقفل `SKIP LOCKED` يوزّع العمل على عمال متعددين (Render + مساعدي إرسال) دون تكرار، مع حماية السعة.</p></div>
-    <div class="card"><h3>PDF مزخرف للبريد</h3><p>رسائل البريد تأتي مرفقة بملف PDF ملوّن أنيق بالعربية (RTL) يحتوي نص اليوم ومصدره — وجسم الإيميل قصير وأنيق.</p></div>
-    <div class="card"><h3>تقويم هجري تلقائي</h3><p>معلومات الغد الهجرية كل يوم مع تنبيه صادق لاختلاف رؤية الهلال بين البلدان.</p></div>
-  </section>
-
-  <h2 class="sec">مثال حيّ</h2>
-  <p class="secsub">هكذا تبدو رسالتك النموذجية — نص عربي كاملاً، ثم مصدره ودرجته.</p>
-  <section class="preview reveal">
-    <div class="hd"><span class="chip">الصباح</span><span class="date" id="todayLine">اليوم · تذكير صباحي</span></div>
-    <blockquote class="amiri" dir="rtl">
-      أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَـٰهَ إِلَّا ٱللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ
-    </blockquote>
-    <div class="meta">
-      <div><b>المصدر:</b> صحيح مسلم / سنن أبي داود / حصن المسلم</div>
-      <div><b>المرجع:</b> صحيح مسلم 2723 · أبو داود 5071 · حصن المسلم 77</div>
-      <div><b>الدرجة:</b> صحيح</div>
-    </div>
-  </section>
-
-  <section id="register" class="panel reveal">
-    <h2>سجّل مجاناً في دقيقة</h2>
-    <p class="sub">اختر القناة والأوقات التي تناسبك — يمكنك تغيير كل شيء لاحقاً أو إلغاء الاشتراك في أي وقت. تيليجرام هو الخيار الموصى به لأنه أسرع وأوسع، والبريد اختياري.</p>
-
-    <div class="fullstate" id="fullState" role="alert">
-      <div class="moon-sm">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M62 8a44 44 0 1 0 0 84A38 38 0 0 1 62 8z"/></svg>
+  <!-- ================= SOURCES ================= -->
+  <section class="sources" aria-label="مصادر النصوص">
+    <div class="container">
+      <div class="sources-bar">
+        <span class="sources-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.6L20 10l-5.8 1.4L12 17l-2.2-5.6L4 10l5.8-1.4z"/></svg>
+          نصوصٌ من مصادرَ معتمدة
+        </span>
+        <ul class="sources-list">
+          <li>القرآن الكريم</li><li>صحيح البخاري</li><li>صحيح مسلم</li><li>حصن المسلم</li><li>رياض الصالحين</li>
+        </ul>
       </div>
-      <h3 id="fullTitle">اكتمل العدد حالياً</h3>
-      <p id="fullText">عذراً، اكتمل العدد حالياً. سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.</p>
     </div>
+  </section>
 
-    <div id="formWrap">
-      <form id="form" data-endpoint="__ENDPOINT__">
-        <div class="grid">
-          <div class="field">
-            <label for="name">الاسم (اختياري)</label>
-            <input id="name" name="name" type="text" placeholder="اسمك" autocomplete="name">
+    <!-- ================= HOW ================= -->
+  <section class="section" id="how">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">خطواتك الأولى</span>
+        <h2>كيف يعمل؟</h2>
+        <p>أربع خطوات بسيطة، وصفر إزعاج: تسجّل، تؤكّد قناتك، ثم تصلك تذكيراتك في وقتها — ويبدأ عدّادك الشخصي من اليوم الأول.</p>
+      </div>
+      <div class="steps reveal" data-stagger>
+        <article class="step" style="--i:0">
+          <span class="step-num" aria-hidden="true">01</span>
+          <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
+          <h3>سجّل في دقيقة</h3>
+          <p>اختر قناتك (تيليجرام أو البريد)، مدينتك، وأوقاتك المفضلة — بلا بطاقة بنكية.</p>
+        </article>
+        <article class="step" style="--i:1">
+          <span class="step-num" aria-hidden="true">02</span>
+          <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></svg></span>
+          <h3>أكّد قناتك</h3>
+          <p>اربط تيليجرام بضغطة واحدة، أو فعّل بريدك من رابط تأكيد آمن يصلك فوراً.</p>
+        </article>
+        <article class="step" style="--i:2">
+          <span class="step-num" aria-hidden="true">03</span>
+          <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.9 8.9 0 0 1-3.8-.9L3 21l1.9-4.6A8.4 8.4 0 1 1 21 11.5z"/></svg></span>
+          <h3>استلم تذكيرك</h3>
+          <p>أربع رسائل مختارة يومياً، كل واحدة في نافذتها الزمنية وبوقتك المحلي.</p>
+        </article>
+        <article class="step" style="--i:3">
+          <span class="step-num" aria-hidden="true">04</span>
+          <span class="step-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+          <h3>تقدّم يوماً فيوم</h3>
+          <p>يوم تسجيلك هو اليوم الأول، ثم تتقدّم في رحلةٍ مرتبة تُعاد دورتها كل 30 يوماً.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROGRAM ================= -->
+  <section class="section" id="program">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">برنامجك اليومي</span>
+        <h2>أربع لحظات، في وقتها</h2>
+        <p>لكل فترةٍ نافذة زمنية صارمة — الرسالة التي يفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح مساءً.</p>
+      </div>
+      <div class="periods reveal" data-stagger>
+        <article class="period morning" style="--i:0">
+          <div class="period-top">
+            <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></span>
+            <span class="period-time">05:30 – 07:30</span>
           </div>
-          <div class="field">
-            <label for="country">الدولة / المدينة</label>
-            <input id="country" name="country" type="text" placeholder="مثال: تونس، صفاقس" list="cities">
-            <datalist id="cities">
-              <option value="تونس"></option><option value="صفاقس"></option><option value="سوسة"></option>
-              <option value="الجزائر"></option><option value="الدار البيضاء"></option><option value="القاهرة"></option>
-              <option value="الرياض"></option><option value="دبي"></option><option value="باريس"></option><option value="لندن"></option>
-            </datalist>
+          <h3>الصباح</h3>
+          <p>أذكار الصباح وآيةٌ قصيرة وسيرةٌ عطرة تبدأ بها يومك على نور.</p>
+          <div class="period-tags"><span>أذكار الصباح</span><span>آية</span><span>سيرة</span></div>
+        </article>
+        <article class="period midday" style="--i:1">
+          <div class="period-top">
+            <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg></span>
+            <span class="period-time">11:30 – 13:30</span>
           </div>
-          <div class="field">
-            <label for="tz">المنطقة الزمنية (تُكتشف تلقائياً)</label>
-            <input id="tz" name="timezone" type="text" placeholder="Africa/Tunis">
-            <span class="hint">مثال: Africa/Tunis · Europe/Paris · Asia/Riyadh</span>
+          <h3>الظهيرة</h3>
+          <p>حديثٌ صحيحٌ بدرجته وفائدةٌ عملية وتذكيرٌ لطيف بالصلاة.</p>
+          <div class="period-tags"><span>حديث صحيح</span><span>فائدة</span><span>تذكير</span></div>
+        </article>
+        <article class="period evening" style="--i:2">
+          <div class="period-top">
+            <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 3v4M5.5 8.5L7 10M18.5 8.5L17 10M2 22h20"/></svg></span>
+            <span class="period-time">17:00 – 19:30</span>
           </div>
-          <div class="field">
-            <label>قناة التوصيل</label>
-            <div class="channels">
-              <label class="ch"><input type="checkbox" name="channel" value="telegram" checked>
-                <span>Telegram</span><span class="badge">موصى به</span></label>
-              <label class="ch"><input type="checkbox" name="channel" value="email">
-                <span>البريد الإلكتروني</span></label>
+          <h3>المساء</h3>
+          <p>أذكار المساء ودعاءٌ موثّقٌ بمصدره يليق بختام نهارك.</p>
+          <div class="period-tags"><span>أذكار المساء</span><span>دعاء</span><span>أثر</span></div>
+        </article>
+        <article class="period night" style="--i:3">
+          <div class="period-top">
+            <span class="period-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/><path d="M17.2 3.6l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7z"/></svg></span>
+            <span class="period-time">20:30 – 22:30</span>
+          </div>
+          <h3>الليل</h3>
+          <p>أذكار النوم وقصةٌ قصيرة وتقويمُ الغد قبل أن تنام.</p>
+          <div class="period-tags"><span>أذكار النوم</span><span>قصة</span><span>تقويم الغد</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SAMPLE MESSAGE ================= -->
+  <section class="section" id="sample" style="padding-top:0">
+    <div class="container">
+      <div class="sample-panel reveal">
+        <svg class="sample-pattern" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#girihGreen)"/></svg>
+        <div class="sample-copy">
+          <span class="kicker">لمحة من رسالتك</span>
+          <h2>رسالةٌ واحدة، نورٌ ليومك كله</h2>
+          <p>هكذا تصلك تذكيراتك: نصٌّ عربيٌّ كامل بخطٍّ واضح، ثم مصدره ودرجته تحت كل كلمة — بلا حشوٍ ولا اختلاق.</p>
+          <ul class="check-list">
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>نصٌّ كامل واضح يفتح على تيليجرام أو البريد</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>المصدر والمرجع ودرجة الحديث تحت كل نص</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>نسخة PDF عربية أنيقة تُرفق برسائل البريد</li>
+          </ul>
+        </div>
+        <div class="phone-wrap">
+          <div class="phone" role="img" aria-label="معاينة رسالة تيليجرام من الرفيق الإسلامي اليومي تعرض ذكر الصباح كاملاً مع مصدره ودرجته">
+            <div class="phone-screen">
+              <div class="chat-head">
+                <span class="chat-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M18.6 4.4l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="currentColor" stroke="none"/></svg></span>
+                <span class="chat-name"><b>الرفيق الإسلامي اليومي</b><small>بوت · متصل</small></span>
+                <span class="chat-dots" aria-hidden="true">⋯</span>
+              </div>
+              <div class="chat-body">
+                <div class="chat-date">اليوم · تذكير الصباح</div>
+                <div class="bubble">
+                  <p class="bubble-text">أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَـٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ</p>
+                  <dl class="bubble-meta">
+                    <div><dt>المصدر</dt><dd>صحيح مسلم · سنن أبي داود · حصن المسلم</dd></div>
+                    <div><dt>المرجع</dt><dd dir="ltr">مسلم 2723 · أبو داود 5071 · حصن المسلم 77</dd></div>
+                    <div><dt>الدرجة</dt><dd><span class="grade">صحيح</span></dd></div>
+                  </dl>
+                  <div class="bubble-foot"><span>05:30</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12l5 5L12 12"/><path d="M9 12l5 5 8-10"/></svg></div>
+                </div>
+                <div class="chat-input"><span>اكتب رسالة…</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></div>
+              </div>
             </div>
-            <span class="hint">تيليجرام أسرع وأوسع؛ البريد اختياري (حد يومي ~500 رسالة).</span>
-          </div>
-          <div class="field email-box" id="emailBox">
-            <label for="email">الإيميل (لتأكيد الاشتراك)</label>
-            <input id="email" name="email" type="email" placeholder="you@example.com">
           </div>
         </div>
-
-        <div style="margin-top:16px">
-          <label style="font-size:13.5px;color:var(--emerald-dark);font-weight:700">أوقاتك المفضلة</label>
-          <div class="times">
-            <div class="field"><label for="t1">صبح</label><input id="t1" name="morning_time" type="time" value="06:30"></div>
-            <div class="field"><label for="t2">ظهر</label><input id="t2" name="midday_time" type="time" value="12:30"></div>
-            <div class="field"><label for="t3">مساء</label><input id="t3" name="evening_time" type="time" value="18:30"></div>
-            <div class="field"><label for="t4">ليل</label><input id="t4" name="night_time" type="time" value="21:30"></div>
-          </div>
-        </div>
-
-        <div class="consent">
-          بإدخالك إيميلك، توافق على استلام رسالة تذكير يومية. يمكنك إلغاء الاشتراك في أي وقت.
-          نية خالصة: لا بيع، لا إعلانات، لا تتبّع، وبيانات محدودة (الاسم اختياري، المدينة، التوقيت، الإيميل/معرّف تيليجرام).
-        </div>
-
-        <button class="btn primary submit" id="btn" type="submit">
-          <span id="btnText">ابدأ رحلتك الآن</span><span class="loader" aria-hidden="true"></span>
-        </button>
-      </form>
+      </div>
     </div>
-    <div id="result" class="result" role="status" aria-live="polite"></div>
   </section>
 
-  <h2 class="sec">أسئلة شائعة</h2>
-  <section class="faq reveal">
-    <details><summary>هل الرسائل ستصل في الليل بغير وقتي؟</summary>
-      <p>لا. كل فئة لها نافذة صارمة (صباح 05:30–07:30، ظهر 11:30–13:30، مساء 17:00–19:30، ليل 20:30–22:30). إذا تأخرت رسالة عن نافذتها تصبح منتهية ولا تُرسل أبداً — فلا يصلك ذكر الصباح مساءً.</p>
-    </details>
-    <details><summary>من أين تأتي النصوص؟</summary>
-      <p>من مصادر معتمدة فقط: القرآن الكريم، صحيح البخاري ومسلم، حصن المسلم، الرياض الصالحين، والسنن — دائماً مع المصدر والمرجع ودرجة الحديث عند الحاجة. لا نولّد آيات أو أحاديث، ولا فتاوى.</p>
-    </details>
-    <details><summary>لماذا تيليجرام مفضّل على البريد؟</summary>
-      <p>تيليجرام أسرع وأوسع ولا يوجد فيه حد يومي منخفض. البريد متاح اختيارياً لكن حد Gmail/SMTP التقريبي ~500 رسالة يومياً، وقد يتأخر.</p>
-    </details>
-    <details><summary>كيف أوقف الاشتراك؟</summary>
-      <p>من البوت: Pause أو Unsubscribe، أو من رابط الإلغاء في رسائل البريد. يمكنك أيضاً إيقاف فئة واحدة (الصباح فقط مثلاً) من إعدادات البوت.</p>
-    </details>
-    <details><summary>ماذا لو امتلأت الخدمة؟</summary>
-      <p>نحمي الخادم المجاني بحدٍّ أقصى للمستخدمين. عند الامتلاء تختفي استمارة التسجيل فوراً وتظهر رسالة واضحة، ويبقى التسجيل مغلقاً حتى تُفتح أماكن جديدة.</p>
-    </details>
+  <!-- ================= WHY ================= -->
+  <section class="section" id="why" style="padding-top:clamp(28px,4vw,48px)">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">الفارق</span>
+        <h2>لماذا هذا المشروع مختلف؟</h2>
+        <p>لأنّ أثمن ما تملكه هو وقتك وثقتك — لذلك كل تفصيلة هنا بُنيت على الصدق والوضوح.</p>
+      </div>
+      <div class="bento reveal" data-stagger>
+        <article class="feat" style="--i:0">
+          <svg class="feat-pattern" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#girihGold)"/></svg>
+          <span class="feat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <h3>لا اختلاقَ في النصوص</h3>
+          <p>كلُّ آيةٍ وحديثٍ ودعاءٍ يصلك بمصدره ودرجته. لا نولّد نصوصاً دينية، ولا نُصدر فتاوى — وإن احتجتَ مسألةً شرعيةً فارجع إلى أهل العلم.</p>
+          <div class="feat-chips"><span>مصدر ومرجع</span><span>درجة الحديث</span><span>بلا فتاوى</span></div>
+        </article>
+        <article class="why-card" style="--i:1">
+          <span class="why-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+          <h3>مصادر معتمدة</h3>
+          <p>القرآن الكريم، صحيح البخاري، صحيح مسلم، حصن المسلم، ورياض الصالحين — لا مصادر مجهولة.</p>
+        </article>
+        <article class="why-card" style="--i:2">
+          <span class="why-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <h3>برنامجٌ شخصي 30 يوماً</h3>
+          <p>يوم تسجيلك هو اليوم الأول، ثم تتقدّم في رحلةٍ مرتبة، وتُعاد الدورة تلقائياً كل 30 يوماً.</p>
+        </article>
+        <article class="why-card wide" style="--i:3">
+          <span class="why-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+          <h3>وقتٌ صارم بلا إزعاج</h3>
+          <p>لكل فترةٍ نافذتها الزمنية؛ الرسالة التي يفوت وقتها لا تُرسل أبداً، فلا يصلك ذكر الصباح مساءً.</p>
+        </article>
+        <article class="why-card wide" style="--i:4">
+          <span class="why-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg></span>
+          <h3>PDF عربي مزخرف للبريد</h3>
+          <p>رسائل البريد تصلك بملف PDF أنيق بالعربية، والنص كاملٌ في الجسم — والبريد اختياري.</p>
+        </article>
+        <article class="why-card wide" style="--i:5">
+          <span class="why-ic green" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+          <h3>مجاني، بلا إعلانات</h3>
+          <p>لا بطاقة بنكية، لا إعلانات، ولا بيع بيانات. نيّةٌ خالصة، والكود مفتوحٌ للمراجعة.</p>
+        </article>
+      </div>
+    </div>
   </section>
 
-  <footer>
-    <div class="orn">❁ ❁ ❁</div>
-    الرفيق الإسلامي اليومي · خدمة مجانية خالصة (نية خالصة، بلا ربح)<br>
-    لا يقدم فتاوى ولا ادعاءات دينية غير متحققة · لأي مسألة شرعية ارجع لعالم مختص
-  </footer>
-</div>
+    <!-- ================= REGISTER ================= -->
+  <section class="section" id="register" style="padding-top:clamp(18px,3vw,34px)">
+    <div class="container">
+      <div class="register-panel reveal">
+        <svg class="register-pattern" preserveAspectRatio="none" aria-hidden="true"><rect width="100%" height="100%" fill="url(#girihGold)"/></svg>
+        <div class="reg-copy">
+          <span class="kicker">ابدأ اليوم</span>
+          <h2>سجّل مجاناً خلال دقيقة</h2>
+          <p>اختر قناتك وأوقاتك المفضلة، وابدأ رحلتك من اليوم الأول — ويمكنك تغيير أي شيء لاحقاً.</p>
+          <ul class="check-list on-dark">
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>أربع نوافذ يومية تناسب إيقاعك</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>تيليجرام أو البريد — تختار ما يناسبك</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>لا بطاقة بنكية ولا إعلانات</li>
+            <li><span class="tick" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>إلغاء أو تعديل في أي وقت</li>
+          </ul>
+          <div class="cap-box">
+            <div class="cap-row">
+              <span class="cap-label"><span class="pulse" aria-hidden="true"></span><span id="capText">جارٍ التحقق من الأماكن المتاحة…</span></span>
+              <span class="cap-state" id="capState">—</span>
+            </div>
+            <div class="cap-bar" aria-hidden="true"><i id="capBar"></i></div>
+            <p class="cap-note">العداد يُحدَّث تلقائياً كل دقيقة، والتسجيل يُغلق فور اكتمال العدد.</p>
+          </div>
+        </div>
 
+        <div class="form-card">
+          <div class="form-head">
+            <h3>بيانات التسجيل</h3>
+            <span class="free-tag">مجاني 100%</span>
+          </div>
+
+          <div id="formWrap">
+            <form id="regForm" novalidate autocomplete="on">
+              <div class="form-grid">
+                <div class="field">
+                  <label for="name">الاسم <span class="opt">(اختياري)</span></label>
+                  <input id="name" name="name" type="text" placeholder="اسمك" maxlength="80" autocomplete="name">
+                </div>
+                <div class="field">
+                  <label for="country">الدولة / المدينة</label>
+                  <input id="country" name="country" type="text" placeholder="مثال: تونس، صفاقس" maxlength="80" list="citiesList" autocomplete="address-level2">
+                  <datalist id="citiesList">
+                    <option value="تونس"></option><option value="صفاقس"></option><option value="سوسة"></option><option value="القيروان"></option>
+                    <option value="الجزائر"></option><option value="وهران"></option><option value="الدار البيضاء"></option><option value="الرباط"></option>
+                    <option value="طرابلس"></option><option value="القاهرة"></option><option value="الرياض"></option><option value="جدة"></option>
+                    <option value="دبي"></option><option value="الكويت"></option><option value="الدوحة"></option><option value="عمّان"></option>
+                    <option value="بيروت"></option><option value="بغداد"></option><option value="باريس"></option><option value="لندن"></option>
+                    <option value="برلين"></option><option value="بروكسل"></option><option value="إسطنبول"></option><option value="مونتريال"></option>
+                    <option value="نيويورك"></option><option value="كوالالمبور"></option>
+                  </datalist>
+                </div>
+              </div>
+
+              <div class="form-row field">
+                <label for="timezone">المنطقة الزمنية</label>
+                <input id="timezone" name="timezone" type="text" placeholder="Africa/Tunis" list="tzList" autocomplete="off" spellcheck="false" dir="ltr">
+                <span class="hint">اكتُشفت تلقائياً من جهازك — يمكنك تعديلها أو اختيار واحدة من القائمة.</span>
+                <datalist id="tzList"></datalist>
+              </div>
+
+              <div class="form-row field">
+                <span class="field-label">قناة التوصيل</span>
+                <div class="channels" role="group" aria-label="قناة التوصيل">
+                  <label class="ch is-on">
+                    <input type="checkbox" name="channel" value="telegram" checked>
+                    <span class="ch-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></span>
+                    <span class="ch-text"><b>تيليجرام <em>موصى به</em></b><small>الأسرع والأوسع — ربط بضغطة واحدة</small></span>
+                    <span class="ch-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                  </label>
+                  <label class="ch">
+                    <input type="checkbox" name="channel" value="email">
+                    <span class="ch-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M3 7l9 6 9-6"/></svg></span>
+                    <span class="ch-text"><b>البريد الإلكتروني</b><small>اختياري — نسخة PDF أنيقة مع كل رسالة</small></span>
+                    <span class="ch-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>
+                  </label>
+                </div>
+                <div class="email-wrap" id="emailWrap">
+                  <div class="field">
+                    <label for="email">البريد الإلكتروني</label>
+                    <input id="email" name="email" type="email" inputmode="email" placeholder="you@example.com" maxlength="120" autocomplete="email" dir="ltr">
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="times-head"><span class="field-label">أوقاتك المفضلة</span><small>بتوقيتك المحلي — يمكنك تعديلها لاحقاً</small></div>
+                <div class="times-grid">
+                  <div class="time-field"><label for="t1">الصباح</label><input id="t1" name="morning_time" type="time" value="06:30" step="300"></div>
+                  <div class="time-field"><label for="t2">الظهيرة</label><input id="t2" name="midday_time" type="time" value="12:30" step="300"></div>
+                  <div class="time-field"><label for="t3">المساء</label><input id="t3" name="evening_time" type="time" value="18:30" step="300"></div>
+                  <div class="time-field"><label for="t4">الليل</label><input id="t4" name="night_time" type="time" value="21:30" step="300"></div>
+                </div>
+              </div>
+
+              <div class="consent">
+                بالتسجيل توافق على استلام رسالة تذكير يومية. بياناتك محدودة (الاسم اختياري، المدينة، التوقيت، والبريد أو معرّف تيليجرام) ولا تُشارك مع أي طرف. يمكنك إلغاء الاشتراك في أي وقت.
+              </div>
+
+              <div class="form-error" id="formError" role="alert"></div>
+
+              <button class="btn btn-primary submit-btn" id="submitBtn" type="submit">
+                <span class="spinner" id="btnSpin" aria-hidden="true"></span>
+                <span id="btnText">ابدأ رحلتك مجاناً</span>
+                <svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              </button>
+              <p class="micro">بلا بطاقة بنكية · إلغاء في أي وقت · لا رسائل مزعجة</p>
+            </form>
+          </div>
+
+          <div class="full-state" id="fullState" hidden role="alert">
+            <div class="state-icon full-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M18.6 4.4l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <h3 id="fullTitle">اكتمل العدد حالياً (800/800)</h3>
+            <p id="fullMsg">عذراً، اكتمل العدد حالياً (800/800). سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.</p>
+            <span class="full-chip" id="fullChip">الأماكن المتبقية: 0 من 800</span>
+            <p class="state-note">نفتح الأماكن الجديدة على دفعات — احفظ الصفحة وعُد قريباً بإذن الله.</p>
+          </div>
+
+          <div class="success-state" id="successState" hidden>
+            <div class="state-icon ok-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <h3>تم تسجيلك بنجاح!</h3>
+            <p class="state-lead" id="successLead">أهلاً بك في رحلتك — برنامجك يبدأ من اليوم الأول.</p>
+            <a class="btn btn-gold tg-btn" id="tgLink" href="#" target="_blank" rel="noopener" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+              افتح تيليجرام واضغط «Start»
+            </a>
+            <ol class="tg-steps" id="tgSteps" hidden>
+              <li>اضغط الزر أعلاه لفتح المحادثة مع البوت.</li>
+              <li>اضغط «Start» لتأكيد الربط وبدء تذكيراتك.</li>
+            </ol>
+            <div class="email-note" id="emailNote" hidden>أرسلنا رابط تأكيد إلى بريدك — اضغط عليه لتفعيل قناة البريد.</div>
+            <button type="button" class="link-btn" id="againBtn">تسجيل شخص آخر</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section" id="faq" style="padding-top:clamp(24px,4vw,44px)">
+    <div class="container">
+      <div class="sec-head reveal">
+        <span class="kicker">أسئلة شائعة</span>
+        <h2>كل ما قد يدور في ذهنك</h2>
+        <p>إجاباتٌ صريحة قبل أن تسجّل — وإن بقي سؤالٌ آخر فأنت في أمانٍ أن تسأل.</p>
+      </div>
+      <div class="faq reveal">
+        <details class="faq-item" open>
+          <summary>هل تصل الرسائل في وقت غير مناسب؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>لا. لكل فترةٍ نافذتها الصارمة: الصباح 05:30–07:30، الظهيرة 11:30–13:30، المساء 17:00–19:30، والليل 20:30–22:30 بتوقيتك المحلي. الرسالة التي تتأخر عن نافذتها تصبح منتهية ولا تُرسل أبداً — فلا يصلك ذكر الصباح مساءً.</p>
+        </details>
+        <details class="faq-item">
+          <summary>من أين تأتي النصوص؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>من مصادر معتمدة فقط: القرآن الكريم، صحيح البخاري ومسلم، حصن المسلم، رياض الصالحين والسنن — دائماً مع المصدر والمرجع ودرجة الحديث عند الحاجة. لا نولّد آياتٍ أو أحاديث ولا نُصدر فتاوى؛ ولأي مسألةٍ شرعية ارجع إلى عالمٍ مختص.</p>
+        </details>
+        <details class="faq-item">
+          <summary>لماذا تيليجرام أفضل من البريد؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>تيليجرام أسرع وأوسع ولا حدّ يومياً منخفضاً فيه. البريد متاحٌ اختيارياً لكن حدّ الإرسال اليومي عبر SMTP يقارب 500 رسالة، وقد يتأخر — لذلك نوصي بتيليجرام، ويمكنك تفعيل الاثنين معاً.</p>
+        </details>
+        <details class="faq-item">
+          <summary>كيف أوقف الاشتراك أو أعدّله؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>من البوت يمكنك الإيقاف المؤقت أو إلغاء الاشتراك أو تعديل الفترات، أو عبر رابط الإلغاء في رسائل البريد. يمكنك أيضاً إيقاف فترةٍ واحدة فقط (الصباح مثلاً) والإبقاء على البقية.</p>
+        </details>
+        <details class="faq-item">
+          <summary>ماذا لو امتلأت الخدمة؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>نحمي الخوادم المجانية بحدٍّ أقصى للمستخدمين. عند الامتلاء تختفي استمارة التسجيل فوراً وتظهر رسالة واضحة، ويبقى التسجيل مغلقاً حتى نفتح أماكن جديدة على دفعات. تابع الصفحة وعُد قريباً.</p>
+        </details>
+        <details class="faq-item">
+          <summary>هل الخدمة مجانية فعلاً؟<span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+          <p>نعم، مجانية بالكامل وبلا بطاقة بنكية — نيّةٌ خالصة بلا إعلاناتٍ ولا بيعٍ للبيانات. لا نطلب منك سوى ما تحتاجه الخدمة فعلاً: قناة التوصيل، توقيتك، ووقت التسجيل.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div class="orn" aria-hidden="true">❁ ❁ ❁</div>
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/><path d="M18.6 4.4l.65 1.55 1.55.65-1.55.65-.65 1.55-.65-1.55-1.55-.65 1.55-.65z" fill="currentColor" stroke="none"/></svg>
+      </span>
+      <b>الرفيق الإسلامي اليومي</b>
+    </div>
+    <p>خدمة مجانية خالصة (بلا إعلانات ولا ربح) — لا تقدّم فتاوى ولا ادعاءات دينية غير متحققة.<br>لأي مسألةٍ شرعية ارجع إلى عالمٍ مختص.</p>
+    <p>© <span id="year">2026</span> الرفيق الإسلامي اليومي · صُنع بعنايةٍ ونيّةٍ صادقة</p>
+  </div>
+</footer>
 <script>
 (function(){
-  "use strict";
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const API_BASE = 'https://islamic-companion-repo.onrender.com';
-  const CAPACITY_URL = API_BASE + '/webhook/companion/capacity';
-  const REGISTER_URL = API_BASE + '/webhook/companion/register';
+  'use strict';
+  var CAPACITY_URL = 'https://islamic-companion-repo.onrender.com/webhook/companion/capacity';
+  var REGISTER_URL = 'https://islamic-companion-repo.onrender.com/webhook/companion/register';
+  var reduceMotion = false;
+  try { reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch(e){}
 
-  /* ===== soft gold dust (light-theme ambience, canvas) ===== */
-  const bg = document.getElementById('scene');
-  const bctx = bg.getContext('2d');
-  let dots = [], W = 0, H = 0;
-  function resizeBg(){
-    W = bg.width = innerWidth; H = bg.height = innerHeight;
-    const n = Math.min(90, Math.floor(W * H / 22000));
-    dots = Array.from({length:n}, () => ({
-      x: Math.random()*W, y: Math.random()*H, r: Math.random()*2.2 + .6,
-      a: Math.random()*.35 + .12, sp: Math.random()*.25 + .04, ph: Math.random()*6.28
-    }));
+  function $(sel, ctx){ return (ctx || document).querySelector(sel); }
+  function $all(sel, ctx){ return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function on(el, ev, fn, opts){ if(el) el.addEventListener(ev, fn, opts || false); }
+  function safe(name, fn){
+    try { fn(); }
+    catch(err){ if(window.console && console.error) console.error('[landing:' + name + ']', err); }
   }
-  let tick = 0;
-  function drawBg(){
-    if (!document.hidden){
-      bctx.clearRect(0,0,W,H); tick += .016;
-      for (const d of dots){
-        const tw = d.a * (.6 + .4*Math.sin(tick*d.sp*3 + d.ph));
-        bctx.beginPath(); bctx.arc(d.x, d.y, d.r, 0, 6.283);
-        bctx.fillStyle = 'rgba(183,142,66,' + tw.toFixed(3) + ')'; bctx.fill();
-      }
-    }
-    requestAnimationFrame(drawBg);
+
+  /* ---------- nav ---------- */
+  function initNav(){
+    var nav = $('#nav');
+    if(!nav) return;
+    var upd = function(){ nav.classList.toggle('scrolled', (window.scrollY || window.pageYOffset || 0) > 8); };
+    on(window, 'scroll', upd, {passive:true});
+    upd();
   }
-  resizeBg(); addEventListener('resize', resizeBg);
-  if (!reduceMotion) drawBg();
 
-  /* ===== Three.js hero (golden crescent, emerald ring, particles) ===== */
-  const host = document.getElementById('hero3d');
-  function init3D(){
-    if (!window.THREE || !host) return false;
-    try{
-      const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
-      renderer.setSize(host.clientWidth || 460, 180);
-      host.appendChild(renderer.domElement);
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(45, (host.clientWidth||460)/180, .1, 100);
-      camera.position.set(0, 0, 7);
-
-      const gold = new THREE.MeshStandardMaterial({color:0xc9a24f, metalness:.85, roughness:.22});
-      const shape = new THREE.Shape();
-      shape.absarc(0, 0, 1.15, 0, Math.PI*2, false);
-      const hole = new THREE.Path();
-      hole.absarc(0.42, 0.18, 0.95, 0, Math.PI*2, true);
-      shape.holes.push(hole);
-      const crescent = new THREE.Mesh(
-        new THREE.ExtrudeGeometry(shape, {depth:.22, bevelEnabled:true, bevelThickness:.04, bevelSize:.04, bevelSegments:2, curveSegments:64}),
-        gold);
-      crescent.position.set(-0.7, 0, 0);
-      scene.add(crescent);
-
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, .045, 12, 90),
-        new THREE.MeshStandardMaterial({color:0x14916f, metalness:.55, roughness:.3}));
-      ring.rotation.x = Math.PI/2.4;
-      scene.add(ring);
-
-      const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(.62, 0),
-        new THREE.MeshStandardMaterial({color:0xd4af6a, metalness:.5, roughness:.3, flatShading:true, wireframe:true}));
-      ico.position.set(1.55, -0.45, -0.4);
-      scene.add(ico);
-
-      const pGeo = new THREE.BufferGeometry();
-      const N = 220, pos = new Float32Array(N*3);
-      for (let i=0;i<N;i++){
-        pos[i*3]   = (Math.random()-.5)*11;
-        pos[i*3+1] = (Math.random()-.5)*4.5;
-        pos[i*3+2] = (Math.random()-.5)*4-1;
-      }
-      pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const points = new THREE.Points(pGeo, new THREE.PointsMaterial({
-        color:0xb78e42, size:.05, transparent:true, opacity:.75, depthWrite:false}));
-      scene.add(points);
-
-      scene.add(new THREE.AmbientLight(0xffffff, .65));
-      const key = new THREE.PointLight(0xffe9b8, 1.5, 30); key.position.set(4,3,5); scene.add(key);
-      const rim = new THREE.PointLight(0x16c79b, 1.0, 30); rim.position.set(-5,-2,3); scene.add(rim);
-
-      let mx = 0, my = 0;
-      addEventListener('pointermove', (e) => {
-        if (innerWidth < 760 || reduceMotion) return;
-        mx = (e.clientX / innerWidth - .5) * 2;
-        my = (e.clientY / innerHeight - .5) * 2;
+  /* ---------- reveal on scroll (progressive enhancement: content is visible unless JS marks it) ---------- */
+  function initReveal(){
+    if(reduceMotion || !('IntersectionObserver' in window)) return;
+    var els = $all('.reveal');
+    if(!els.length) return;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(!en.isIntersecting) return;
+        var el = en.target;
+        el.classList.add('in');
+        io.unobserve(el);
+        window.setTimeout(function(){ el.classList.remove('pre'); }, 900);
       });
+    }, {threshold:0.08, rootMargin:'0px 0px -6% 0px'});
+    els.forEach(function(el){ el.classList.add('pre'); io.observe(el); });
+  }
 
-      function animate(){
-        requestAnimationFrame(animate);
-        if (document.hidden) return;
-        const t = performance.now() * .0004;
-        if (!reduceMotion){
-          crescent.rotation.y = t * .6;
-          crescent.position.y = Math.sin(t*1.4) * .08;
-          ring.rotation.z = t * .25; ring.rotation.y = t * .18;
-          ico.rotation.x = t * .5; ico.rotation.y = t * .7;
-          ico.position.y = -0.45 + Math.sin(t*1.8 + 1) * .09;
-          points.rotation.y = t * .04;
+  function initYear(){
+    var y = $('#year');
+    if(y) y.textContent = String(new Date().getFullYear());
+  }
+
+  /* ---------- Three.js hero: gold crescent + 8-point star + orbit rings + dust ---------- */
+  function init3D(){
+    var host = $('#stage3d');
+    var fallback = $('#archFallback');
+    if(!host) return;
+    var THREE = window.THREE;
+    function fail(){ host.classList.remove('live'); if(fallback) fallback.classList.add('show'); }
+    if(!THREE){ fail(); return; }
+    var renderer = null;
+    try {
+      renderer = new THREE.WebGLRenderer({antialias:true, alpha:true, powerPreference:'high-performance'});
+    } catch(err){ fail(); return; }
+
+    try {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.96;
+      renderer.setClearColor(0x000000, 0);
+      var canvas = renderer.domElement;
+      canvas.style.position = 'absolute'; canvas.style.inset = '0';
+      canvas.style.width = '100%'; canvas.style.height = '100%'; canvas.style.display = 'block';
+      canvas.setAttribute('aria-hidden', 'true');
+      host.appendChild(canvas);
+      host.classList.add('live');
+      if(fallback) fallback.classList.remove('show');
+      on(canvas, 'webglcontextlost', function(e){ if(e && e.preventDefault) e.preventDefault(); fail(); });
+
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(36, 1, 0.1, 60);
+      camera.position.set(0, 0.05, 7.6);
+
+      var root = new THREE.Group();
+      scene.add(root);
+
+      /* crescent */
+      var shape = new THREE.Shape();
+      shape.absarc(0, 0, 1.04, 0, Math.PI * 2, false);
+      var hole = new THREE.Path();
+      hole.absarc(0.46, 0.10, 0.87, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+      var crescentGeo = new THREE.ExtrudeGeometry(shape, {depth:0.26, bevelEnabled:true, bevelThickness:0.055, bevelSize:0.05, bevelSegments:4, curveSegments:72});
+      crescentGeo.center();
+      var goldMat = new THREE.MeshStandardMaterial({color:0xB8842F, metalness:0.52, roughness:0.33, emissive:0x2A1703, emissiveIntensity:0.28});
+      var crescent = new THREE.Mesh(crescentGeo, goldMat);
+      crescent.position.set(-0.06, 0.04, 0);
+      crescent.rotation.set(0.05, -0.12, 0.02);
+
+      /* 8-point star */
+      var starShape = new THREE.Shape();
+      for(var i = 0; i < 16; i++){
+        var ang = (i / 16) * Math.PI * 2 - Math.PI / 2;
+        var rad = (i % 2 === 0) ? 0.30 : 0.135;
+        var sx = Math.cos(ang) * rad, sy = Math.sin(ang) * rad;
+        if(i === 0) starShape.moveTo(sx, sy); else starShape.lineTo(sx, sy);
+      }
+      starShape.closePath();
+      var starGeo = new THREE.ExtrudeGeometry(starShape, {depth:0.10, bevelEnabled:true, bevelThickness:0.022, bevelSize:0.02, bevelSegments:2});
+      starGeo.center();
+      var starMat = new THREE.MeshStandardMaterial({color:0xE2BC6C, metalness:0.55, roughness:0.3, emissive:0x4A3008, emissiveIntensity:0.3});
+      var star = new THREE.Mesh(starGeo, starMat);
+      star.position.set(0.58, 0.10, 0.26);
+
+      var emblem = new THREE.Group();
+      emblem.add(crescent);
+      emblem.add(star);
+      emblem.position.set(-0.10, 0.06, 0);
+      root.add(emblem);
+
+      /* orbit rings */
+      var ringOrbit = new THREE.Group();
+      ringOrbit.rotation.x = 1.18; ringOrbit.rotation.y = 0.25;
+      var ring = new THREE.Mesh(
+        new THREE.TorusGeometry(1.66, 0.02, 12, 160),
+        new THREE.MeshStandardMaterial({color:0x53D6B0, metalness:0.35, roughness:0.3, emissive:0x1C8A6C, emissiveIntensity:0.7, transparent:true, opacity:0.9})
+      );
+      ringOrbit.add(ring);
+      root.add(ringOrbit);
+
+      var ringOrbit2 = new THREE.Group();
+      ringOrbit2.rotation.x = 1.45; ringOrbit2.rotation.y = -0.55; ringOrbit2.rotation.z = 0.35;
+      var ring2 = new THREE.Mesh(
+        new THREE.TorusGeometry(1.44, 0.012, 10, 140),
+        new THREE.MeshStandardMaterial({color:0xF0D090, metalness:0.7, roughness:0.25, emissive:0x6B4A12, emissiveIntensity:0.6, transparent:true, opacity:0.8})
+      );
+      ringOrbit2.add(ring2);
+      root.add(ringOrbit2);
+
+      /* gold dust particles */
+      var pCount = 150, pPos = new Float32Array(pCount * 3);
+      for(var p = 0; p < pCount; p++){
+        pPos[p * 3] = (Math.random() - 0.5) * 6.4;
+        pPos[p * 3 + 1] = (Math.random() - 0.5) * 6.0;
+        pPos[p * 3 + 2] = (Math.random() - 0.5) * 3.2 - 0.8;
+      }
+      var pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      var particles = new THREE.Points(pGeo, new THREE.PointsMaterial({color:0xF3D694, size:0.045, transparent:true, opacity:0.75, depthWrite:false}));
+      root.add(particles);
+
+      /* soft glow behind the crescent */
+      try {
+        var gc = document.createElement('canvas'); gc.width = gc.height = 256;
+        var g2 = gc.getContext('2d');
+        if(g2){
+          var grad = g2.createRadialGradient(128, 128, 0, 128, 128, 128);
+          grad.addColorStop(0, 'rgba(255,226,160,0.50)');
+          grad.addColorStop(0.4, 'rgba(255,204,120,0.16)');
+          grad.addColorStop(1, 'rgba(255,204,120,0)');
+          g2.fillStyle = grad; g2.fillRect(0, 0, 256, 256);
+          var glow = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc), blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity:0.95}));
+          glow.scale.set(4.0, 4.0, 1); glow.position.set(-0.1, 0.05, -1.3);
+          root.add(glow);
         }
-        camera.position.x += ((mx * .9) - camera.position.x) * .04;
-        camera.position.y += ((-my * .55) - camera.position.y) * .04;
-        camera.lookAt(0,0,0);
+      } catch(glowErr){}
+
+      /* lights */
+      scene.add(new THREE.HemisphereLight(0xFFF4DE, 0x08251F, 0.45));
+      var key = new THREE.DirectionalLight(0xFFDCA6, 1.25); key.position.set(2.6, 3.4, 5.5); scene.add(key);
+      var rim = new THREE.DirectionalLight(0x5FDCB6, 0.85); rim.position.set(-4.2, -1.2, 3.2); scene.add(rim);
+      var fill = new THREE.PointLight(0xFFC66E, 0.7, 14); fill.position.set(0.4, -0.3, 3.2); scene.add(fill);
+
+      /* sizing + animation */
+      var W = 0, H = 0, visible = true, started = false, clock = 0, last = 0;
+      var px = 0, py = 0, cx = 0, cy = 0;
+
+      function pose(t){
+        crescent.rotation.y = -0.12 + Math.sin(t * 0.55) * 0.34;
+        crescent.rotation.x = 0.05 + Math.sin(t * 0.42) * 0.05;
+        crescent.position.y = 0.04 + Math.sin(t * 0.9) * 0.055;
+        star.rotation.y = 0.25 + t * 0.55;
+        star.position.y = 0.10 + Math.sin(t * 1.3 + 0.8) * 0.06;
+        ringOrbit.rotation.y = 0.25 + t * 0.32;
+        ringOrbit.rotation.z = Math.sin(t * 0.3) * 0.12;
+        ringOrbit2.rotation.y = -0.55 - t * 0.22;
+        particles.rotation.y = t * 0.045;
+        particles.rotation.x = Math.sin(t * 0.2) * 0.04;
+        root.position.y = 0.24 + Math.sin(t * 0.6) * 0.028;
+      }
+      function renderFrame(t){
+        if(reduceMotion){ cx = 0; cy = 0; }
+        else { cx += (px * 0.55 - cx) * 0.05; cy += (-py * 0.38 - cy) * 0.05; }
+        camera.position.x = cx; camera.position.y = 0.05 + cy; camera.lookAt(0, 0, 0);
+        pose(reduceMotion ? 0.6 : t);
         renderer.render(scene, camera);
       }
-      animate();
-      addEventListener('resize', () => {
-        const w = host.clientWidth || 460;
-        camera.aspect = w / 180; camera.updateProjectionMatrix();
-        renderer.setSize(w, 180);
-      });
-      return true;
-    }catch(e){ return false; }
-  }
-  if (!init3D() && host){
-    host.innerHTML = '<div style="font-size:64px;line-height:180px;color:#b78e42" aria-hidden="true">☪</div>';
-  }
-
-  /* ===== hero tilt ===== */
-  const hero = document.getElementById('heroCard');
-  const heroWrap = document.querySelector('.hero');
-  if (!reduceMotion && innerWidth >= 760){
-    heroWrap.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      const dx = (e.clientX - r.left - r.width/2) / r.width;
-      const dy = (e.clientY - r.top - r.height/2) / r.height;
-      hero.style.transform = 'rotateX(' + (-dy*3.2).toFixed(2) + 'deg) rotateY(' + (dx*4.2).toFixed(2) + 'deg)';
-    });
-    heroWrap.addEventListener('pointerleave', () => hero.style.transform = 'rotateX(0deg) rotateY(0deg)');
-  }
-
-  /* ===== reveal + counters ===== */
-  const io = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
-    es.forEach(en => { if (en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target); } });
-  }, {threshold:.12}) : null;
-  document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
-
-  const cio = ('IntersectionObserver' in window) ? new IntersectionObserver((es) => {
-    es.forEach(en => {
-      if (!en.isIntersecting) return;
-      const el = en.target; cio.unobserve(el);
-      const to = Number(el.dataset.to || 0), t0 = performance.now();
-      (function step(t){
-        const p = Math.min(1, (t - t0) / 1100);
-        el.textContent = Math.round(to * (1 - Math.pow(1-p, 3)));
-        if (p < 1) requestAnimationFrame(step);
-      })(t0);
-    });
-  }, {threshold:.4}) : null;
-  document.querySelectorAll('.count').forEach(el => cio ? cio.observe(el) : el.textContent = el.dataset.to);
-
-  try {
-    document.getElementById('todayLine').textContent =
-      new Intl.DateTimeFormat('ar', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(new Date());
-  } catch(e){}
-
-  /* ===== capacity gate (immediate, cached 30s) ===== */
-  const capacityLine = document.getElementById('capacityLine');
-  const fullState = document.getElementById('fullState');
-  const fullText = document.getElementById('fullText');
-  const fullTitle = document.getElementById('fullTitle');
-  const formWrap = document.getElementById('formWrap');
-  let capCache = null, capAt = 0;
-
-  function showFull(cap){
-    const max = Number(cap.max || 0), cur = Number(cap.current || 0);
-    fullTitle.textContent = 'اكتمل العدد حالياً (' + max + '/' + max + ')';
-    fullText.textContent = 'عذراً، اكتمل العدد حالياً (' + max + '/' + max + '). سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.';
-    fullState.classList.add('show');
-    formWrap.classList.add('hidden');
-    capacityLine.classList.remove('show');
-  }
-  async function loadCapacity(force){
-    const now = Date.now();
-    if (!force && capCache && (now - capAt) < 30000) return capCache;
-    try{
-      const r = await fetch(CAPACITY_URL, {headers:{'Accept':'application/json'}});
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const cap = await r.json();
-      capCache = cap; capAt = now;
-      if (cap.full) showFull(cap);
-      else {
-        fullState.classList.remove('show');
-        formWrap.classList.remove('hidden');
-        capacityLine.textContent = 'الأماكن المتبقية: ' + Number(cap.remaining || 0) + ' من ' + Number(cap.max || 0);
-        capacityLine.classList.add('show');
+      function resize(){
+        var w = host.clientWidth || 340, h = host.clientHeight || 430;
+        if(w === W && h === H) return;
+        W = w; H = h;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        root.scale.setScalar(Math.max(0.74, Math.min(0.9, w / 440)));
+        if(started) renderFrame(clock);
       }
-      return cap;
-    }catch(e){
-      // Fail open: show the form; the server still enforces capacity on POST.
-      capacityLine.classList.remove('show');
-      return null;
+      function loop(now){
+        window.requestAnimationFrame(loop);
+        if(!last) last = now;
+        var dt = Math.min(0.05, (now - last) / 1000); last = now;
+        if(document.hidden || !visible) return;
+        clock += dt;
+        renderFrame(clock);
+      }
+      function onMove(e){
+        if(reduceMotion) return;
+        var r = host.getBoundingClientRect();
+        if(!r.width || !r.height) return;
+        px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+        py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+      }
+      on(window, 'pointermove', onMove, {passive:true});
+      if('IntersectionObserver' in window){
+        var vio = new IntersectionObserver(function(entries){ visible = !!(entries[0] && entries[0].isIntersecting); }, {threshold:0.02});
+        vio.observe(host);
+      }
+      if(window.ResizeObserver){
+        var ro = new ResizeObserver(function(){ resize(); });
+        ro.observe(host);
+      }
+      on(window, 'resize', resize);
+
+      resize();
+      clock = 0.6;
+      renderFrame(clock);
+      started = true;
+      if(!reduceMotion) window.requestAnimationFrame(loop);
+    } catch(err){
+      fail();
+      if(window.console && console.error) console.error('[landing:3d]', err);
     }
   }
-  loadCapacity(true);
-  setInterval(() => loadCapacity(true), 60000);
+  /* ---------- capacity gate + registration ---------- */
+  function initRegister(){
+    var form = $('#regForm');
+    if(!form) return;
 
-  /* ===== timezone + email toggle ===== */
-  const tzInput = document.getElementById('tz');
-  function detectTz(){
-    try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Tunis'; }
-    catch(e){ return 'Africa/Tunis'; }
-  }
-  tzInput.value = detectTz();
+    var formWrap = $('#formWrap'), fullState = $('#fullState'), successState = $('#successState');
+    var capPill = $('#capPill'), capPillText = $('#capPillText');
+    var capText = $('#capText'), capState = $('#capState'), capBar = $('#capBar');
+    var fullTitle = $('#fullTitle'), fullMsg = $('#fullMsg'), fullChip = $('#fullChip');
+    var formError = $('#formError'), btn = $('#submitBtn'), btnText = $('#btnText');
+    var tgLink = $('#tgLink'), tgSteps = $('#tgSteps'), emailNote = $('#emailNote'), successLead = $('#successLead'), againBtn = $('#againBtn');
+    var emailWrap = $('#emailWrap'), emailInput = $('#email');
+    var tzInput = $('#timezone'), countryInput = $('#country'), nameInput = $('#name'), tzList = $('#tzList');
 
-  const emailChk = document.querySelector('input[name=channel][value=email]');
-  const emailBox = document.getElementById('emailBox');
-  function syncEmail(){ emailBox.classList.toggle('show', emailChk.checked); }
-  emailChk.addEventListener('change', syncEmail);
-
-  /* ===== submit ===== */
-  const form = document.getElementById('form');
-  const result = document.getElementById('result');
-  const btn = document.getElementById('btn');
-  const btnText = document.getElementById('btnText');
-  function show(kind, html){ result.className = 'result ' + kind; result.innerHTML = html; }
-
-  form.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
-    const endpoint = (form.dataset.endpoint && form.dataset.endpoint !== '__ENDPOINT__') ? form.dataset.endpoint : REGISTER_URL;
-    const fd = new FormData(form);
-    const channels = fd.getAll('channel');
-    const payload = {
-      name: (fd.get('name')||'').toString().trim(),
-      country: (fd.get('country')||'').toString().trim(),
-      timezone: (fd.get('timezone')||'Africa/Tunis').toString().trim(),
-      channels,
-      email: (fd.get('email')||'').toString().trim(),
-      morning_time: fd.get('morning_time'), midday_time: fd.get('midday_time'),
-      evening_time: fd.get('evening_time'), night_time: fd.get('night_time')
+    var TZ_COUNTRY = {
+      'Africa/Tunis':'تونس','Africa/Algiers':'الجزائر','Africa/Casablanca':'المغرب','Africa/Tripoli':'ليبيا','Africa/Cairo':'مصر',
+      'Africa/Nouakchott':'موريتانيا','Africa/Khartoum':'السودان','Asia/Riyadh':'السعودية','Asia/Dubai':'الإمارات','Asia/Kuwait':'الكويت',
+      'Asia/Qatar':'قطر','Asia/Bahrain':'البحرين','Asia/Muscat':'عُمان','Asia/Amman':'الأردن','Asia/Baghdad':'العراق','Asia/Beirut':'لبنان',
+      'Asia/Damascus':'سوريا','Asia/Gaza':'فلسطين','Asia/Aden':'اليمن','Europe/Istanbul':'تركيا','Europe/Paris':'فرنسا','Europe/London':'بريطانيا',
+      'Europe/Berlin':'ألمانيا','Europe/Brussels':'بلجيكا','Europe/Rome':'إيطاليا','Europe/Madrid':'إسبانيا','Europe/Amsterdam':'هولندا',
+      'Europe/Stockholm':'السويد','Europe/Zurich':'سويسرا','America/New_York':'أمريكا','America/Toronto':'كندا','America/Montreal':'كندا',
+      'Asia/Kuala_Lumpur':'ماليزيا','Asia/Jakarta':'إندونيسيا'
     };
-    if (!channels.length) return show('err', 'اختر قناة واحدة على الأقل (تيليجرام أو البريد).');
-    if (channels.includes('email') && !payload.email.includes('@')) return show('err', 'أدخل إيميلاً صحيحاً لتفعيل البريد.');
-    btn.disabled = true; btn.classList.add('loading'); btnText.textContent = 'جاري التسجيل';
-    try{
-      const r = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
-      const j = await r.json().catch(() => ({}));
-      if (r.status === 409){
-        showFull({current: j.current, max: j.max, full: true});
-        capCache = {full:true, current:j.current, max:j.max}; capAt = Date.now();
-        return show('err', j.message || 'عذراً، الخدمة ممتلئة حالياً.');
-      }
-      if (!r.ok) throw new Error(j.message || ('HTTP ' + r.status));
-      let msg = 'تم التسجيل بنجاح ✅ — برنامجك يبدأ من اليوم 1.';
-      if (j.telegram_link) msg += '<br>اربط تيليجرام: <a href="' + j.telegram_link + '" target="_blank" rel="noopener"><b>اضغط هنا وابدأ المحادثة</b></a>';
-      if (j.email_pending) msg += '<br>بعثنالك إيميل تأكيد — اضغط على الرابط لتفعيل البريد.';
-      show('ok', msg);
-      capCache = null;
-      loadCapacity(true);
-      form.reset(); tzInput.value = detectTz(); syncEmail();
-    }catch(e){
-      show('err', 'حدث خطأ: ' + e.message + ' — حاول مرة أخرى لاحقاً.');
-    }finally{
-      btn.disabled = false; btn.classList.remove('loading'); btnText.textContent = 'ابدأ رحلتك الآن';
+    var state = {
+      cap: {loaded:false, current:0, max:800, full:false, remaining:800},
+      fetchedAt: 0, inflight: null, retries: 0, retryTimer: null,
+      mode: 'form', submitting: false
+    };
+
+    /* populate timezone suggestions */
+    if(tzList){
+      Object.keys(TZ_COUNTRY).forEach(function(z){
+        var o = document.createElement('option');
+        o.value = z; o.label = TZ_COUNTRY[z];
+        tzList.appendChild(o);
+      });
     }
-  });
+
+    function fullMessage(max){
+      return 'عذراً، اكتمل العدد حالياً (' + max + '/' + max + '). سيتم فتح أماكن جديدة قريباً إن شاء الله. تابعنا للانطلاق القادم.';
+    }
+
+    function applyCapacityUI(){
+      var c = state.cap;
+      if(!c.loaded) return;
+      var max = Math.max(0, Number(c.max) || 0);
+      var cur = Math.max(0, Number(c.current) || 0);
+      var rem = Math.max(0, Number(c.remaining) || 0);
+      var txt = 'الأماكن المتبقية: ' + rem + ' من ' + max;
+      if(capPillText) capPillText.textContent = txt;
+      if(capPill) capPill.classList.toggle('is-full', !!c.full);
+      if(capText) capText.textContent = txt;
+      if(capBar){
+        var pct = max > 0 ? Math.max(0, Math.min(100, Math.round((cur / max) * 100))) : 100;
+        capBar.style.width = pct + '%';
+      }
+      if(capState){
+        if(c.full){ capState.textContent = 'العدد مكتمل'; capState.className = 'cap-state is-full'; }
+        else if(rem <= Math.max(10, Math.round(max * 0.05))){ capState.textContent = 'الأماكن توشك على الانتهاء'; capState.className = 'cap-state is-warn'; }
+        else { capState.textContent = 'التسجيل مفتوح'; capState.className = 'cap-state'; }
+      }
+      if(c.full){
+        if(fullTitle) fullTitle.textContent = 'اكتمل العدد حالياً (' + max + '/' + max + ')';
+        if(fullMsg) fullMsg.textContent = fullMessage(max);
+        if(fullChip) fullChip.textContent = txt;
+      }
+    }
+
+    function refreshView(){
+      if(state.mode === 'success') return;
+      if(state.cap.loaded && state.cap.full){
+        state.mode = 'full';
+        formWrap.hidden = true; successState.hidden = true; fullState.hidden = false;
+      } else {
+        state.mode = 'form';
+        fullState.hidden = true; successState.hidden = true; formWrap.hidden = false;
+      }
+    }
+
+    function fetchCapacity(force){
+      var now = Date.now();
+      if(!force && state.fetchedAt && (now - state.fetchedAt) < 30000) return Promise.resolve(state.cap);
+      if(state.inflight) return state.inflight;
+      if(state.retryTimer){ window.clearTimeout(state.retryTimer); state.retryTimer = null; }
+      var ctrl = null, timer = null;
+      try { ctrl = new AbortController(); } catch(e){}
+      var opts = {headers:{'Accept':'application/json'}, cache:'no-store'};
+      if(ctrl) opts.signal = ctrl.signal;
+      state.fetchedAt = now;
+      state.inflight = fetch(CAPACITY_URL, opts).then(function(r){
+        if(!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function(j){
+        if(!j || typeof j !== 'object' || typeof j.full !== 'boolean' || !isFinite(Number(j.max))) throw new Error('invalid capacity payload');
+        state.cap = {
+          loaded: true,
+          current: Math.max(0, Number(j.current) || 0),
+          max: Math.max(0, Number(j.max) || 0),
+          full: !!j.full,
+          remaining: Math.max(0, Number(j.remaining) || 0)
+        };
+        state.fetchedAt = Date.now();
+        state.retries = 0;
+        applyCapacityUI();
+        refreshView();
+        return state.cap;
+      }).catch(function(){
+        state.fetchedAt = 0;
+        state.retries++;
+        if(state.retries <= 4){
+          state.retryTimer = window.setTimeout(function(){ fetchCapacity(true); }, 6000);
+        } else if(!state.cap.loaded && capPillText){
+          capPillText.textContent = 'لم نتمكن من جلب العدد الآن — التسجيل ما زال متاحاً';
+        }
+        return null;
+      }).then(function(res){
+        state.inflight = null;
+        if(timer) window.clearTimeout(timer);
+        return res;
+      });
+      timer = window.setTimeout(function(){ try { if(ctrl) ctrl.abort(); } catch(e){} }, 20000);
+      return state.inflight;
+    }
+
+    /* ---- timezone + country auto-detect (both editable) ---- */
+    var lastAutoCountry = '';
+    function detectTz(){
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+      return tz || 'Africa/Tunis';
+    }
+    function syncCountryFromTz(){
+      if(!tzInput || !countryInput) return;
+      var mapped = TZ_COUNTRY[String(tzInput.value || '').trim()] || '';
+      if(!mapped) return;
+      var curCountry = String(countryInput.value || '').trim();
+      if(!curCountry || curCountry === lastAutoCountry){
+        countryInput.value = mapped;
+        lastAutoCountry = mapped;
+      }
+    }
+    var autoTz = detectTz();
+    if(tzInput) tzInput.value = autoTz;
+    lastAutoCountry = TZ_COUNTRY[autoTz] || '';
+    if(countryInput && !countryInput.value && lastAutoCountry) countryInput.value = lastAutoCountry;
+    on(tzInput, 'input', syncCountryFromTz);
+    on(tzInput, 'change', syncCountryFromTz);
+
+    /* ---- channel cards ---- */
+    var channelInputs = $all('input[name="channel"]', form);
+    function syncChannels(){
+      channelInputs.forEach(function(cb){
+        var card = cb.closest ? cb.closest('.ch') : null;
+        if(card) card.classList.toggle('is-on', !!cb.checked);
+      });
+      var emailOn = channelInputs.some(function(cb){ return cb.checked && cb.value === 'email'; });
+      if(emailWrap) emailWrap.classList.toggle('show', emailOn);
+    }
+    channelInputs.forEach(function(cb){ on(cb, 'change', syncChannels); });
+    syncChannels();
+
+    /* ---- helpers ---- */
+    function setError(msg){
+      if(!formError) return;
+      if(msg){ formError.textContent = msg; formError.classList.add('show'); }
+      else { formError.textContent = ''; formError.classList.remove('show'); }
+    }
+    function setLoading(onOff){
+      state.submitting = !!onOff;
+      if(btn){
+        btn.disabled = !!onOff;
+        btn.classList.toggle('is-loading', !!onOff);
+      }
+      if(btnText) btnText.textContent = onOff ? 'جارٍ التسجيل…' : 'ابدأ رحلتك مجاناً';
+    }
+
+    function showSuccess(j){
+      state.mode = 'success';
+      formWrap.hidden = true;
+      fullState.hidden = true;
+      successState.hidden = false;
+
+      var link = (j && typeof j.telegram_link === 'string') ? j.telegram_link.trim() : '';
+      var okLink = /^https:\/\/t\.me\/[A-Za-z0-9_]+\?start=[A-Za-z0-9_-]+$/.test(link);
+      if(okLink){
+        tgLink.href = link;
+        tgLink.hidden = false;
+      } else {
+        tgLink.hidden = true;
+        tgLink.removeAttribute('href');
+      }
+      if(tgSteps) tgSteps.hidden = !okLink;
+      var mail = !!(j && j.email_pending);
+      if(emailNote) emailNote.hidden = !mail;
+      if(successLead){
+        successLead.textContent = (okLink || mail)
+          ? 'أهلاً بك في رحلتك — برنامجك يبدأ من اليوم الأول. خطوةٌ واحدة تفصلك عن أول تذكير:'
+          : 'أهلاً بك في رحلتك — برنامجك يبدأ من اليوم الأول.';
+      }
+      try { successState.scrollIntoView({behavior: reduceMotion ? 'auto' : 'smooth', block:'center'}); } catch(e){}
+    }
+
+    /* ---- submit ---- */
+    on(form, 'submit', function(ev){
+      ev.preventDefault();
+      if(state.submitting) return;
+      setError('');
+      if(state.cap.loaded && state.cap.full){ refreshView(); return; }
+
+      var fd = new FormData(form);
+      var channels = fd.getAll('channel').filter(function(c){ return c === 'telegram' || c === 'email'; });
+      var payload = {
+        name: String(fd.get('name') || '').trim().slice(0, 80),
+        country: String(fd.get('country') || '').trim().slice(0, 80),
+        timezone: String(fd.get('timezone') || '').trim(),
+        channels: channels,
+        email: String(fd.get('email') || '').trim().toLowerCase(),
+        morning_time: String(fd.get('morning_time') || '06:30'),
+        midday_time: String(fd.get('midday_time') || '12:30'),
+        evening_time: String(fd.get('evening_time') || '18:30'),
+        night_time: String(fd.get('night_time') || '21:30')
+      };
+
+      if(!payload.channels.length){ setError('اختر قناة واحدة على الأقل: تيليجرام أو البريد الإلكتروني.'); return; }
+      if(payload.channels.indexOf('email') !== -1 && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(payload.email)){
+        setError('أدخل بريداً إلكترونياً صحيحاً لتفعيل قناة البريد.');
+        if(emailInput) emailInput.focus();
+        return;
+      }
+      if(!payload.timezone){ setError('أدخل منطقتك الزمنية (مثال: Africa/Tunis).'); if(tzInput) tzInput.focus(); return; }
+      var rxTime = /^([01]\d|2[0-3]):[0-5]\d$/;
+      var timeKeys = ['morning_time', 'midday_time', 'evening_time', 'night_time'];
+      for(var i = 0; i < timeKeys.length; i++){
+        if(!rxTime.test(payload[timeKeys[i]])){ setError('أدخل أوقاتاً صحيحة للفترات الأربع.'); return; }
+      }
+
+      setLoading(true);
+      fetch(REGISTER_URL, {
+        method:'POST',
+        headers:{'Content-Type':'application/json', 'Accept':'application/json'},
+        body: JSON.stringify(payload)
+      }).then(function(r){
+        return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, ok:r.ok, body:j}; });
+      }).then(function(res){
+        setLoading(false);
+        if(res.status === 409){
+          var b = res.body || {};
+          var max = Number(b.max) > 0 ? Number(b.max) : (state.cap.max || 800);
+          var cur = isFinite(Number(b.current)) ? Math.max(0, Number(b.current)) : max;
+          state.cap = {loaded:true, current:cur, max:max, full:true, remaining:0};
+          state.fetchedAt = Date.now();
+          applyCapacityUI();
+          refreshView();
+          return;
+        }
+        if(!res.ok || !res.body || res.body.ok === false){
+          var errs = (res.body && res.body.errors) || [];
+          var msg = 'تعذّر إتمام التسجيل. ';
+          if(errs.indexOf('RATE_LIMITED') !== -1) msg = 'محاولات كثيرة من نفس الجهاز — انتظر دقيقة ثم حاول مجدداً.';
+          else if(errs.indexOf('bad_email') !== -1) msg = 'البريد الإلكتروني غير صحيح — تحقق منه وحاول مجدداً.';
+          else if(errs.indexOf('no_channel') !== -1) msg = 'اختر قناة واحدة على الأقل.';
+          else if(res.body && res.body.message) msg = String(res.body.message);
+          else msg += 'تحقق من بياناتك وحاول مرة أخرى.';
+          setError(msg);
+          return;
+        }
+        setError('');
+        showSuccess(res.body);
+        state.cap.loaded = false; // force fresh read after registration
+        state.fetchedAt = 0;
+        fetchCapacity(true);
+      }).catch(function(){
+        setLoading(false);
+        setError('تعذّر الاتصال بالخدمة الآن. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.');
+      });
+    });
+
+    /* ---- register someone else ---- */
+    on(againBtn, 'click', function(){
+      state.mode = 'form';
+      form.reset();
+      var tz = detectTz();
+      if(tzInput) tzInput.value = tz;
+      lastAutoCountry = TZ_COUNTRY[tz] || '';
+      if(countryInput) countryInput.value = lastAutoCountry;
+      syncChannels();
+      setError('');
+      successState.hidden = true; fullState.hidden = true; formWrap.hidden = false;
+      fetchCapacity(true).then(function(){ if(state.cap.loaded && state.cap.full) refreshView(); });
+      try { if(nameInput) nameInput.focus({preventScroll:true}); } catch(e){}
+    });
+
+    /* ---- boot capacity + polling (30s cache, refresh every 60s) ---- */
+    applyCapacityUI();
+    fetchCapacity(true);
+    window.setInterval(function(){ if(!document.hidden) fetchCapacity(true); }, 60000);
+    on(document, 'visibilitychange', function(){
+      if(!document.hidden && (Date.now() - state.fetchedAt) > 30000) fetchCapacity(true);
+    });
+  }
+
+  function boot(){
+    safe('nav', initNav);
+    safe('reveal', initReveal);
+    safe('year', initYear);
+    safe('3d', init3D);
+    safe('register', initRegister);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
 </script>
 </body>

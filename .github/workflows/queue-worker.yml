@@ -38,5 +38,5 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
           BATCH_SIZE: ${{ vars.BATCH_SIZE || '25' }}
-          DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'false' }}
+          DRY_RUN: ${{ inputs.dry_run || vars.DRY_RUN || 'true' }}
         run: python worker/worker.py
