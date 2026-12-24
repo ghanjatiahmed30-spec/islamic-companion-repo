@@ -153,17 +153,21 @@ def main():
         conn.rollback(); conn.close(); return
 
     inserted = 0
-    for r in out:
+    if out:
         c2 = conn.cursor()
         c2.execute(
-            "WITH ins AS (INSERT INTO message_queue (user_id, channel, category, day_index, content_id, message, scheduled_at, window_end, status) "
-            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,'pending') ON CONFLICT (user_id, category, day_index) DO NOTHING "
-            "RETURNING user_id, channel, category, day_index, content_id) "
+            "WITH ins AS ("
+            " INSERT INTO message_queue (user_id, channel, category, day_index, content_id, message, scheduled_at, window_end, status)"
+            " SELECT * FROM unnest(%s::uuid[], %s::text[], %s::text[], %s::int[], %s::text[], %s::text[], %s::timestamptz[], %s::timestamptz[], %s::text[])"
+            " ON CONFLICT (user_id, category, day_index) DO NOTHING"
+            " RETURNING user_id, channel, category, day_index, content_id"
+            ") "
             "INSERT INTO delivery_log (user_id, channel, category, content_id, day_index, status) "
             "SELECT user_id, channel, category, content_id, day_index, 'queued' FROM ins ON CONFLICT DO NOTHING;",
-            (r["user_id"], r["channel"], r["category"], r["day_index"], r["content_id"], r["message"],
-             r["scheduled_at"], r["window_end"]))
-        inserted += c2.rowcount
+            ([str(r["user_id"]) for r in out], [r["channel"] for r in out], [r["category"] for r in out],
+             [r["day_index"] for r in out], [r["content_id"] for r in out], [r["message"] for r in out],
+             [r["scheduled_at"] for r in out], [r["window_end"] for r in out], ["pending"] * len(out)))
+        inserted = c2.rowcount
         c2.close()
     conn.commit(); conn.close()
     print(json.dumps({"inserted": inserted}))

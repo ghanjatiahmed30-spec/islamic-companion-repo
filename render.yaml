@@ -45,3 +45,5 @@ services:
         value: "25"
       - key: N8N_CONCURRENCY_PRODUCTION_LIMIT
         value: "2"
+      - key: N8N_SECURE_COOKIE
+        value: "true"

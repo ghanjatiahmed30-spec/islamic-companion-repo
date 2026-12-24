@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install deps
-        run: pip install --quiet psycopg2-binary
+        run: pip install --quiet psycopg2-binary tzdata
       - name: Run queue producer
         env:
           NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}

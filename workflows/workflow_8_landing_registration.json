@@ -64,7 +64,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst channels = Array.isArray(b.channels) ? b.channels.filter(c => ['telegram','email'].includes(c)) : [];\nlet tz = String(b.timezone || 'Africa/Tunis').trim();\ntry { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'Africa/Tunis'; }\nconst times = {\n  morning: String(b.morning_time || '06:30'),\n  midday: String(b.midday_time || '12:30'),\n  evening: String(b.evening_time || '18:30'),\n  night: String(b.night_time || '21:30')\n};\nconst okTime = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s);\nfor (const k of Object.keys(times)) if (!okTime(times[k])) times[k] = '06:30';\nconst errors = [];\nif (!channels.length) errors.push('no_channel');\nif (channels.includes('email') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('bad_email');\nreturn [{ json: {\n  ok: errors.length === 0, errors, name: String(b.name || '').trim().slice(0,80), country: String(b.country || '').trim().slice(0,80),\n  timezone: tz, channels, email: channels.includes('email') ? email : '', times,\n} }];"
+        "jsCode": "// Basic per-IP rate limit (in-memory, 10 registrations/min/IP).\nconst _hdrs = $input.first().json.headers || {};\nconst _ip = String(_hdrs['x-forwarded-for'] || _hdrs['x-real-ip'] || 'unknown').split(',')[0].trim();\nglobalThis.__regRate = globalThis.__regRate || {};\nconst _now = Date.now();\nconst _hits = (globalThis.__regRate[_ip] || []).filter(t => _now - t < 60000);\nif (_hits.length >= 10) return [{ json: { ok:false, errors:['RATE_LIMITED'] } }];\n_hits.push(_now); globalThis.__regRate[_ip] = _hits;\nconst b = $input.first().json.body || {};\nconst email = String(b.email || '').trim().toLowerCase();\nconst channels = Array.isArray(b.channels) ? b.channels.filter(c => ['telegram','email'].includes(c)) : [];\nlet tz = String(b.timezone || 'Africa/Tunis').trim();\ntry { new Intl.DateTimeFormat('en', { timeZone: tz }); } catch (e) { tz = 'Africa/Tunis'; }\nconst times = {\n  morning: String(b.morning_time || '06:30'),\n  midday: String(b.midday_time || '12:30'),\n  evening: String(b.evening_time || '18:30'),\n  night: String(b.night_time || '21:30')\n};\nconst okTime = s => /^([01]\\d|2[0-3]):[0-5]\\d$/.test(s);\nfor (const k of Object.keys(times)) if (!okTime(times[k])) times[k] = '06:30';\nconst errors = [];\nif (!channels.length) errors.push('no_channel');\nif (channels.includes('email') && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('bad_email');\nreturn [{ json: {\n  ok: errors.length === 0, errors, name: String(b.name || '').trim().slice(0,80), country: String(b.country || '').trim().slice(0,80),\n  timezone: tz, channels, email: channels.includes('email') ? email : '', times,\n} }];"
       },
       "id": "code_reg",
       "name": "Validate Registration",
@@ -376,7 +376,7 @@
         "respondWith": "json",
         "responseBody": "={{ JSON.stringify({ ok:false, message:'عذراً، الخدمة ممتلئة حالياً. تابع صفحتنا لفتح أماكن جديدة قريباً إن شاء الله.' }) }}",
         "options": {
-          "responseCode": 503,
+          "responseCode": 409,
           "responseHeaders": {
             "entries": [
               {
@@ -394,6 +394,108 @@
       "position": [
         1080,
         400
+      ]
+    },
+    {
+      "parameters": {
+        "path": "companion/capacity",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://ahmedghanajti1-islamic-companion-landing.static.hf.space"
+        }
+      },
+      "id": "wh_cap",
+      "name": "Webhook GET Capacity",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        560
+      ],
+      "webhookId": "companion-capacity"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT count(*)::int AS c FROM users WHERE status='active';",
+        "options": {}
+      },
+      "id": "q_cap",
+      "name": "Count Active Users (Capacity)",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        220,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COALESCE((SELECT value::int FROM app_settings WHERE key='max_users'),800) AS max_users;",
+        "options": {}
+      },
+      "id": "q_capmax",
+      "name": "Read Max Users",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.9,
+      "position": [
+        440,
+        560
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "Pv5mJ5dmEYup2Fdl",
+          "name": "Companion Postgres"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cur = Number($('Count Active Users (Capacity)').first().json.c || 0);\nconst max = Number($('Read Max Users').first().json.max_users ?? 800);\nconst remaining = Math.max(0, max - cur);\nreturn [{ json: { current: cur, max, full: cur >= max, remaining } }];"
+      },
+      "id": "code_cap",
+      "name": "Build Capacity JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json; charset=utf-8"
+              },
+              {
+                "name": "Cache-Control",
+                "value": "public, max-age=30"
+              }
+            ]
+          }
+        }
+      },
+      "id": "resp_cap",
+      "name": "Respond Capacity",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        880,
+        560
       ]
     }
   ],
@@ -556,6 +658,50 @@
         [
           {
             "node": "Respond Service Full",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook GET Capacity": {
+      "main": [
+        [
+          {
+            "node": "Count Active Users (Capacity)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Count Active Users (Capacity)": {
+      "main": [
+        [
+          {
+            "node": "Read Max Users",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Max Users": {
+      "main": [
+        [
+          {
+            "node": "Build Capacity JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Capacity JSON": {
+      "main": [
+        [
+          {
+            "node": "Respond Capacity",
             "type": "main",
             "index": 0
           }
