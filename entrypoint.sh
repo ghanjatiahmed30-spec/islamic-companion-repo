@@ -37,4 +37,15 @@ if [ "${CHECK_ONLY:-false}" = "true" ]; then
   exit 0
 fi
 
+# One-time recovery hook (opt-in via dashboard env var): creates the
+# instance-owner shell user if missing and restores workflow/credential
+# ownership to it. Remove N8N_RUN_USER_MANAGEMENT_RESET after use so later
+# restarts never clear the owner again.
+if [ "${N8N_RUN_USER_MANAGEMENT_RESET:-false}" = "true" ]; then
+  echo "Running one-time n8n user-management reset (N8N_RUN_USER_MANAGEMENT_RESET=true)..."
+  if ! n8n user-management:reset; then
+    echo "ERROR: n8n user-management:reset failed; continuing to start n8n anyway. See log above."
+  fi
+fi
+
 exec n8n start
