@@ -27,7 +27,7 @@ BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
 SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "465"))
 SMTP_USER = os.environ.get("SMTP_USER") or os.environ.get("ADMIN_EMAIL", "ghanjatiahmed30@gmail.com")
-SMTP_PASSWORD = os.environ["SMTP_PASSWORD"]
+SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "")
 BATCH = max(1, min(int(os.environ.get("BATCH_SIZE", "5") or 5), 25))
 
 CLAIM = """
@@ -74,6 +74,8 @@ def telegram_document(chat_id, pdf_path, caption):
 
 
 def gmail_attachment(to, subject, text, pdf_path):
+    if not SMTP_PASSWORD:
+        raise RuntimeError("SMTP_PASSWORD not configured on Render")
     msg = MIMEMultipart()
     msg["Subject"] = Header(subject, "utf-8")
     msg["From"] = SMTP_USER
