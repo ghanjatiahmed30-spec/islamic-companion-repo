@@ -9,8 +9,16 @@
 FROM docker.io/n8nio/n8n:latest
 
 USER root
+# Python + ReportLab for Render-hosted Arabic RTL night PDF generation
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip \
+    && pip3 install --no-cache-dir --break-system-packages reportlab \
+    && rm -rf /var/lib/apt/lists/*
+RUN mkdir -p /opt/companion/worker/fonts
+COPY --chown=node:node worker/make_pdf.py /opt/companion/worker/make_pdf.py
+COPY --chown=node:node worker/render_night_worker.py /opt/companion/worker/render_night_worker.py
+COPY --chown=node:node worker/fonts/ /opt/companion/worker/fonts/
 COPY --chown=node:node entrypoint.sh /usr/local/bin/companion-entrypoint.sh
-RUN chmod +x /usr/local/bin/companion-entrypoint.sh
+RUN chmod +x /usr/local/bin/companion-entrypoint.sh /opt/companion/worker/render_night_worker.py
 
 ENV N8N_PORT=5678 \
     N8N_HOST=islamic-companion-repo.onrender.com \
