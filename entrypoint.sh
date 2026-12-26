@@ -48,6 +48,9 @@ if [ "${N8N_RUN_USER_MANAGEMENT_RESET:-false}" = "true" ]; then
   fi
 fi
 
+# Diagnostic heartbeat: confirms this entrypoint is active on Render (non-blocking).
+(node -e 'try{const {Client}=require("/usr/local/lib/node_modules/n8n/node_modules/pg");const cs=process.env.NEON_DATABASE_URL||"";if(!cs)process.exit(0);const c=new Client({connectionString:cs,ssl:{rejectUnauthorized:false}});c.connect().then(()=>c.query("INSERT INTO app_settings(key,value,updated_at) VALUES (\x27render_entrypoint_heartbeat\x27,now()::text,now()) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value,updated_at=now()")).then(()=>c.end()).catch(()=>{});}catch(e){}' >/dev/null 2>&1 || true) &
+
 # Start the Render-hosted night PDF worker daemon (handles ONLY night queue rows,
 # safe with FOR UPDATE SKIP LOCKED; no GitHub Actions dependency).
 if [ -f /opt/companion/worker/render_night_worker.py ]; then
