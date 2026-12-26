@@ -9,10 +9,11 @@
 FROM docker.io/n8nio/n8n:latest
 
 USER root
-# Python + ReportLab for Render-hosted Arabic RTL night PDF generation
-RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip \
-    && pip3 install --no-cache-dir --break-system-packages reportlab \
-    && rm -rf /var/lib/apt/lists/*
+# Python + ReportLab for Render-hosted Arabic RTL night PDF generation.
+# n8nio/n8n is Alpine Linux (musl), so use apk (not apt-get).
+RUN apk add --no-cache python3 py3-pip \
+    && (apk add --no-cache py3-reportlab || pip3 install --no-cache-dir --break-system-packages reportlab) \
+    && python3 -c "import reportlab; print('reportlab', reportlab.Version)"
 RUN mkdir -p /opt/companion/worker/fonts
 COPY --chown=node:node worker/make_pdf.py /opt/companion/worker/make_pdf.py
 COPY --chown=node:node worker/render_night_worker.py /opt/companion/worker/render_night_worker.py

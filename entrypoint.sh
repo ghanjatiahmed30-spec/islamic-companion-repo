@@ -53,9 +53,11 @@ fi
 if [ -f /opt/companion/worker/render_night_worker.py ]; then
   echo "Starting Render night PDF worker daemon..."
   (while true; do
-    python3 /opt/companion/worker/render_night_worker.py --loop >> /tmp/render_night_worker.log 2>&1 || true
-    sleep 5
-  done) &
+    echo "$(date -u +%FT%TZ) starting night worker" >> /tmp/render_night_worker.log 2>&1
+    python3 /opt/companion/worker/render_night_worker.py --loop >> /tmp/render_night_worker.log 2>&1
+    echo "$(date -u +%FT%TZ) night worker exited $?, restarting in 10s" >> /tmp/render_night_worker.log 2>&1
+    sleep 10
+  done) >/dev/null 2>&1 &
 fi
 
 exec n8n start
