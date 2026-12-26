@@ -22,8 +22,21 @@ import psycopg2
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from make_pdf import generate_night_pdf, get_fasting_reminder
 
-DB = os.environ["NEON_DATABASE_URL"]
-BOT_TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
+def resolve_db_url():
+    if os.environ.get("NEON_DATABASE_URL"):
+        return os.environ["NEON_DATABASE_URL"].strip()
+    host = os.environ.get("DB_POSTGRESDB_HOST")
+    if host:
+        user = os.environ.get("DB_POSTGRESDB_USER", "")
+        pwd = os.environ.get("DB_POSTGRESDB_PASSWORD", "")
+        port = os.environ.get("DB_POSTGRESDB_PORT", "5432")
+        name = os.environ.get("DB_POSTGRESDB_DATABASE", "neondb")
+        from urllib.parse import quote_plus
+        return f"postgresql://{quote_plus(user)}:{quote_plus(pwd)}@{host}:{port}/{name}?sslmode=require"
+    raise RuntimeError("No database connection configured")
+
+DB = resolve_db_url()
+BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
 SMTP_HOST = os.environ.get("SMTP_HOST", "smtp.gmail.com")
 SMTP_PORT = int(os.environ.get("SMTP_PORT", "465"))
 SMTP_USER = os.environ.get("SMTP_USER") or os.environ.get("ADMIN_EMAIL", "ghanjatiahmed30@gmail.com")
@@ -51,6 +64,8 @@ RETURNING q.id, q.user_id, q.channel, q.category, q.day_index, q.content_id, q.m
 
 
 def telegram_document(chat_id, pdf_path, caption):
+    if not BOT_TOKEN:
+        raise RuntimeError("TELEGRAM_BOT_TOKEN not configured on Render")
     import uuid
     boundary = "----" + uuid.uuid4().hex
     parts = [
