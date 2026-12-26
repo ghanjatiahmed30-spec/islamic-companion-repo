@@ -153,6 +153,12 @@ def main():
     conn = psycopg2.connect(DB, connect_timeout=30)
     conn.autocommit = False
     try:
+        with conn.cursor() as hc:
+            hc.execute("INSERT INTO app_settings (key, value, updated_at) VALUES ('render_night_worker_heartbeat', now()::text, now()) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()")
+        conn.commit()
+    except Exception:
+        conn.rollback()
+    try:
         with conn.cursor() as cur:
             cur.execute(CLAIM, (BATCH,))
             claimed = cur.fetchall()
