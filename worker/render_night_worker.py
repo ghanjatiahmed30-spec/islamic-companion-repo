@@ -189,4 +189,13 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if "--loop" in sys.argv:
+        import time
+        while True:
+            try:
+                main()
+            except Exception as e:
+                print("night worker error:", str(e)[:200], flush=True)
+            time.sleep(60)
+    else:
+        main()

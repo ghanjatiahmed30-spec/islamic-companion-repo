@@ -48,4 +48,14 @@ if [ "${N8N_RUN_USER_MANAGEMENT_RESET:-false}" = "true" ]; then
   fi
 fi
 
+# Start the Render-hosted night PDF worker daemon (handles ONLY night queue rows,
+# safe with FOR UPDATE SKIP LOCKED; no GitHub Actions dependency).
+if [ -f /opt/companion/worker/render_night_worker.py ]; then
+  echo "Starting Render night PDF worker daemon..."
+  (while true; do
+    python3 /opt/companion/worker/render_night_worker.py --loop >> /tmp/render_night_worker.log 2>&1 || true
+    sleep 5
+  done) &
+fi
+
 exec n8n start
