@@ -40,7 +40,7 @@ services:
       - key: TZ
         value: Africa/Tunis
       - key: MAX_USERS
-        value: "800"
+        value: "300"
       - key: BATCH_SIZE
         value: "25"
       - key: N8N_CONCURRENCY_PRODUCTION_LIMIT

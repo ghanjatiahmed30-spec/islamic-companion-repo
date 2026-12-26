@@ -14,7 +14,7 @@
 3. Variables:
    - `NEON_DATABASE_URL` (نفس القيمة)
    - `N8N_ENCRYPTION_KEY` (نفس المفتاح بالضبط!)
-   - `BATCH_SIZE=25`, `MAX_USERS=200`, `N8N_CONCURRENCY_PRODUCTION_LIMIT=1`
+   - `BATCH_SIZE=25`, `MAX_USERS=300`, `N8N_CONCURRENCY_PRODUCTION_LIMIT=1`
    - اختياري: `ACTIVATE_WORKER=true` لتفعيل WF9 تلقائياً بعد الاختبار.
 4. Generate Domain غير مطلوب (عامل بلا واجهة عامة).
 5. Deploy.

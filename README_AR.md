@@ -22,7 +22,7 @@
 
 > **الإرسال الحقيقي معطّل حالياً**: `workflow_9_queue_worker` (n8n) و Railway و GitHub Actions (producer + worker) في وضع dry-run، والافتراضي في ملفي GitHub Actions هو `DRY_RUN=true`. لا يُفعّل الإرسال الحقيقي إلا يدوياً بعد ربط بوت تيليجرام وSMTP والتحقق من المحتوى.
 
-## السعة والحد الأقصى — `MAX_USERS=800`
+## السعة والحد الأقصى — `MAX_USERS=300`
 - الحد الأقصى يُقرأ من `app_settings.max_users` (القيمة الحالية `800`) مع قيمة احتياطية `800` في عقد n8n إن غاب الإعداد.
 - اختبار الحمل على Neon (`deploy/load_test.py`: مستخدمون وهميون → producer حقيقي في الطابور → claim للـworker → حذف): زمن تشغيل الـproducer الكلي شمل اتصال Neon وكتابة الطابور:
 
